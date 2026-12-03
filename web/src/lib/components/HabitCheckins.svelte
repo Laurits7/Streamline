@@ -2,6 +2,7 @@
   // The day's habit goals (D-105): did you manage? Yes / partly / no, with a short note.
   import type { HabitCheck } from '../api/types/HabitCheck'
   import { store } from '../store.svelte'
+  import { habitStreaks } from '../habits'
 
   let { date }: { date: string } = $props()
   const habits = $derived(store.habitsFor(date))
@@ -21,8 +22,9 @@
     <p class="title">Did you manage?</p>
     {#each habits as g (g.id)}
       {@const c = store.habitCheck(g.id, date)}
+      {@const hs = habitStreaks(g.id, store.habitChecks.values(), store.today)}
       <div class="habit">
-        <span class="name">{g.title}</span>
+        <span class="name">{g.title}{#if hs.current > 0}<span class="flame" title="{hs.current} day{hs.current === 1 ? '' : 's'} in a row · best {hs.best}"> 🔥 {hs.current}</span>{/if}</span>
         <div class="answers" role="radiogroup" aria-label="{g.title} on this day">
           {#each choices as ch (ch.value)}
             <button
@@ -50,6 +52,12 @@
 {/if}
 
 <style>
+  .flame {
+    margin-left: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .habits {
     margin-bottom: 12px;
     display: flex;

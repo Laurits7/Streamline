@@ -1,4 +1,7 @@
 <script lang="ts">
+  import StreakChain from './StreakChain.svelte'
+  import { routineChain } from '../habits'
+  import { isChore, routineStats } from '../routineStats.svelte'
   import type { ChecklistItem } from '../api/types/ChecklistItem'
   import Checklist from './Checklist.svelte'
   // Create or edit a routine (SPEC §6.3). Edits apply "from a date on"; earlier
@@ -15,6 +18,8 @@
 
   let { id }: { id: string } = $props()
   const existing = untrack(() => (id === 'new' ? null : (store.series.get(id) ?? null)))
+  routineStats.use()
+  const streak = $derived(existing ? routineStats.byId[existing.id] : undefined)
 
   type Mode = 'repeat' | 'anchored' | 'flexible'
   let title = $state(existing?.title ?? '')
@@ -133,6 +138,16 @@
 
 <Sheet title={existing ? 'Edit routine' : 'New routine'} onclose={close}>
   <input class="title-input" type="text" bind:value={title} placeholder="e.g. Water the plants" aria-label="Title" />
+
+  {#if existing && !isChore(existing) && streak}
+    <section class="streak-box">
+      <StreakChain
+        cells={existing.mode === 'flexible' ? [] : routineChain(streak.chain, store.today)}
+        current={streak.streak}
+        best={streak.best_streak}
+        unit={existing.mode === 'flexible' ? (existing.window ?? 'week') : 'time'} />
+    </section>
+  {/if}
 
   <section>
     <h3>How often</h3>
@@ -339,6 +354,11 @@
 </Sheet>
 
 <style>
+  .streak-box {
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
   .hint {
     font-size: 12px;
     margin: 4px 0 0;

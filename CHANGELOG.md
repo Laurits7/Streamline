@@ -8,6 +8,12 @@
   forward work and a task can be bookmarked. Over the focus view they still open in a panel.
 - Resting the mouse on a task shows a card with its main facts: when it's planned, due
   date, estimate, checklist progress, who it's for, its project and the start of its notes.
+- Streaks: a routine's task shows 🔥 with how many times in a row it was done. The
+  routine shows the streak, your best one and the last four weeks as a chain of days.
+- Habits (like "No sweets today") show 🔥 days in a row next to their daily question,
+  and the Goals page shows the best streak and the same four-week chain.
+- Chores (routines that carry on until done) can't be skipped or marked "won't do" any
+  more, and don't show a streak.
 - A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
 - Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
   use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).

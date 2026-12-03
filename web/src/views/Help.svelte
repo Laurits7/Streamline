@@ -167,7 +167,7 @@
     </ul>
     <p>
       Each occurrence is an ordinary task: plan it, focus on it, <strong>move it to another day</strong> when something
-      clashes (it keeps its time), or <strong>Skip this time</strong>. The Routines page shows how this week is going,
+      clashes (it keeps its time), or <strong>Skip this time</strong> (routines only: a chore can't be skipped). The Routines page shows how this week is going,
       e.g. “3 of 4 this week” — skipped or deleted ones count as not done. Editing
       that task changes only that occurrence; <strong>Edit routine</strong> changes it from a date on, and earlier
       occurrences keep their history. Occurrences appear the day before (so you can plan them in the evening), but
@@ -181,7 +181,15 @@
       are missed if the week or month ends first. A chore never piles up: when its next day comes while the last one
       is still open, the old one rolls on into the new one (it's skipped, and the new one takes over its place in your
       plan and how many days it has been carried), so there's only ever one to do. Doing it counts for its latest day,
-      and the ones that rolled on don't break your streak. The Routines page shows your streak 🔥 for each.
+      and the ones that rolled on don't break your streak.
+    </p>
+    <p>
+      <strong>Streaks.</strong> A routine (not a chore) keeps a streak: how many times in a row it was done. It shows as
+      🔥 on the routine's task once it's 2 or more, and on the Routines page. Open the routine to see the streak, your best
+      one and the last four weeks as a chain of days (green: done, red: missed, outlined: still to do, faded: nothing due).
+      Skipped ones don't break it, a missed one does. A <strong>chore</strong> has no streak, and can't be skipped or
+      marked <em>won't do</em>: it stays until it's done. For things you <em>don't</em> do, like “No sweets today”, add a
+      <a href="/goals">habit</a>: it has a streak too.
     </p>
   </section>
 
@@ -557,11 +565,12 @@
       <li>Goals are yours unless you share one with a group, like a project. Goals below a shared goal are shared with it; moving a goal under a shared one shares it with that group.</li>
     </ul>
     <p>
-      <strong>Habits.</strong> Some goals aren't reached once but kept up: “eat less junk”, “walk 30 minutes”, “no phone
+      <strong>Habits.</strong> Some goals aren't reached once but kept up: “no sweets today”, “walk 30 minutes”, “no phone
       after 22:00”. Choose <em>Habit</em> when you add one, from today (or another day) and for good or until a date;
       have as many as you like. Each day, the <em>Track</em> card on Today (and the reflection in Summary &amp; journal
       and the evening planning) asks <em>Did you manage?</em>: yes, partly or no, with a short note if you want (tap the
-      answer again to clear it). The Goals page shows this week's days, the days in a row, and the share of good days
+      answer again to clear it); the 🔥 next to it is how many days in a row you've managed. The Goals page shows your
+      streak and best streak with the last four weeks as a chain of days, this week's days, and the share of good days
       over the last four weeks (partly counts half). In the weekly review each habit shows the week's days and suggests
       a verdict from them; change it if the week felt different, and add a note. A shared habit is answered by each
       member for themselves.

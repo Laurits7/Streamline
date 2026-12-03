@@ -207,6 +207,29 @@ pub fn streak(outcomes: &[Outcome]) -> u32 {
     n
 }
 
+/// Longest run of `Done` ever (skips and undecided ones don't break it; a miss does).
+/// `outcomes` in date order, like [`streak`].
+pub fn best_streak(outcomes: &[Outcome]) -> u32 {
+    let (mut best, mut run) = (0, 0);
+    for o in outcomes {
+        match o {
+            Outcome::Done => {
+                run += 1;
+                best = best.max(run);
+            }
+            Outcome::Missed => run = 0,
+            Outcome::Skipped | Outcome::Pending => {}
+        }
+    }
+    best
+}
+
+/// Whether a routine occurrence may be skipped or marked "won't do" by hand (D-123):
+/// not when it's a chore, whose type carries on until done (`day_end_behavior` `carry`).
+pub fn can_skip_occurrence(day_end_behavior: &str) -> bool {
+    day_end_behavior != "carry"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -435,6 +458,27 @@ mod tests {
             m.iter().map(|o| o.key.as_str()).collect::<Vec<_>>(),
             ["2026-10-01#1", "2026-11-01#1"]
         );
+    }
+
+    #[test]
+    fn best_streaks() {
+        use Outcome::*;
+        assert_eq!(best_streak(&[]), 0);
+        assert_eq!(best_streak(&[Done, Done, Done, Missed, Done]), 3);
+        assert_eq!(
+            best_streak(&[Done, Skipped, Done, Pending, Done, Missed]),
+            3,
+            "skips and undecided ones don't break the run"
+        );
+        assert_eq!(best_streak(&[Missed, Done, Done]), 2);
+    }
+
+    #[test]
+    fn chores_cant_be_skipped() {
+        assert!(!can_skip_occurrence("carry"));
+        assert!(can_skip_occurrence("expire"));
+        assert!(can_skip_occurrence("window"));
+        assert!(can_skip_occurrence("deadline"));
     }
 
     #[test]

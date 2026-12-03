@@ -5,6 +5,7 @@
   import { fmtMinutes, shortDate } from '../dates'
   import { draggable } from '../dnd.svelte'
   import { hovercard } from '../hovercard.svelte'
+  import { isChore, routineStats } from '../routineStats.svelte'
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
   import Check from './Check.svelte'
@@ -56,6 +57,12 @@
       : null,
   )
   const backAt = (iso: string) => checkBackLabel(iso, store.me?.timezone ?? 'UTC', Date.now(), store.me?.locale || undefined)
+  // A routine's streak on its occurrences (D-123); chores have none.
+  const series = $derived(task.series_id ? store.series.get(task.series_id) : undefined)
+  $effect(() => {
+    if (task.series_id) routineStats.use()
+  })
+  const streak = $derived(series && !isChore(series) ? (routineStats.byId[series.id]?.streak ?? 0) : 0)
   const statusLabel: Record<string, string> = { missed: 'Missed', skipped: 'Skipped', wont_do: "Won't do" }
 </script>
 
@@ -150,6 +157,7 @@
       {#if task.series_id}
         {@const prog = task.window_end ? store.windowProgress(task.series_id, store.today) : null}
         <span title="Routine"><Icon name="repeat" size={12} />{prog && prog.total > 1 ? ` ${prog.done}/${prog.total} this ${store.series.get(task.series_id)?.window ?? 'week'}` : ''}</span>
+        {#if streak > 1}<span class="flame" title="{streak} in a row: keep it going">🔥 {streak}</span>{/if}
       {/if}
       {#if task.checklist.length}
         {@const n = task.checklist.filter((i) => i.done).length}
@@ -176,6 +184,10 @@
 </div>
 
 <style>
+  .flame {
+    font-weight: 600;
+    color: var(--text);
+  }
   .edit {
     flex: none;
     width: 32px;

@@ -16,6 +16,7 @@
   import WaitPicker from './WaitPicker.svelte'
   import Checklist from './Checklist.svelte'
   import GoalLinks from './GoalLinks.svelte'
+  import { isChore } from '../routineStats.svelte'
 
   let { id, page = false }: { id: string; page?: boolean } = $props()
 
@@ -166,7 +167,7 @@
           {#if task.occurrence_date}<span class="muted"> · this one is for {shortDate(task.occurrence_date, store.today)}{task.window_end ? `–${shortDate(task.window_end, store.today)}` : ''}</span>{/if}
         </span>
         <div class="acts">
-          {#if task.status === 'open'}<button class="btn small" onclick={() => store.updateTask(id, { status: 'skipped' })}>Skip this time</button>{/if}
+          {#if task.status === 'open' && !isChore(series)}<button class="btn small" onclick={() => store.updateTask(id, { status: 'skipped' })}>Skip this time</button>{/if}
           {#if series}<button class="btn small" onclick={() => { ui.routine = series.id; if (!page) ui.editing = null }}>Edit routine</button>{/if}
         </div>
       </div>
@@ -513,7 +514,7 @@
     </section>
 
     <footer>
-      {#if task.status === 'open'}
+      {#if task.status === 'open' && !(task.series_id && isChore(store.series.get(task.series_id)))}
         <button class="btn" onclick={() => store.updateTask(id, { status: 'wont_do' })}>Won't do</button>
       {:else if task.status !== 'done'}
         <button class="btn" onclick={() => store.updateTask(id, { status: 'open' })}>Reopen</button>

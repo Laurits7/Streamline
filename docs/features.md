@@ -63,7 +63,8 @@ Everything below is in the app today. *Help* inside the app explains each one st
   Pick the weekdays straight away. A routine that isn't done is missed; a chore carries on
   until done, as one task that rolls on. Nothing can be ticked off before its day. Each
   occurrence is a normal task; skip or edit one, or change the routine from a date on with
-  history kept; streaks per routine.
+  history kept; streaks per routine (🔥 on its task, best streak and a four-week chain of
+  days). Chores carry on until done and can't be skipped.
 - **Prerequisites and multi-step chores**: tasks can wait for other tasks (plus an extra wait,
   e.g. while the washing machine runs); chores like laundry (wash → dry → fold) with variants
   per load; only the current step shows as ready.
@@ -105,8 +106,9 @@ More in [Integrations](guides/integrations.md).
 - **Long-term goals**: a tree of goals ("have a good life" → "have good health"), with
   milestones, linked projects, tasks and routines, and progress that fills up from the parts
   below (or set by hand).
-- **Habit goals**: things to keep up day by day. Each day you answer yes, partly or no; the
-  Goals page shows the week, the streak and the share of good days.
+- **Habit goals**: things to keep up (or keep away from, like "No sweets today") day by
+  day. Each day you answer yes, partly or no; a 🔥 counts the days in a row, and the Goals
+  page shows the best streak, a four-week chain and the share of good days.
 - **Rules**: rules you keep for yourself, like "eat less junk", for good or until a date,
   under any goal and listed in the weekly review.
 - **Weekly review**: the week in numbers, loose ends to plan or drop, waiting items, projects

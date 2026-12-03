@@ -702,6 +702,20 @@ pub async fn patch(
         if !TASK_STATUSES.contains(&status.as_str()) {
             return Err(bad("unknown status"));
         }
+        // A chore (a routine that carries on until done) can't be skipped (D-123). The
+        // server's own "rolled on" skips (D-109) don't come through here.
+        if matches!(status.as_str(), "skipped" | "wont_do") && t.series_id.is_some() {
+            let behavior: Option<String> =
+                sqlx::query_scalar("SELECT day_end_behavior FROM task_types WHERE id = ?1")
+                    .bind(&t.task_type_id)
+                    .fetch_optional(&mut *tx)
+                    .await?;
+            if behavior.is_some_and(|b| !streamline_domain::recurrence::can_skip_occurrence(&b)) {
+                return Err(bad(
+                    "a chore can't be skipped: it carries on until it's done",
+                ));
+            }
+        }
         let kind = match status.as_str() {
             "done" => {
                 t.completed_at = Some(now());

@@ -6,7 +6,7 @@ use serde::Serialize;
 use sqlx::SqliteConnection;
 use streamline_domain::{
     order::key_after,
-    recurrence::{Outcome, Schedule, Window, plan_occurrences, streak, window_bounds},
+    recurrence::{Outcome, Schedule, Window, best_streak, plan_occurrences, streak, window_bounds},
 };
 use ts_rs::TS;
 
@@ -495,6 +495,11 @@ pub struct SeriesStats {
     pub series_id: String,
     /// Consecutive completed occurrences (or fully completed windows) up to now.
     pub streak: u32,
+    /// Longest streak ever, across the routine's versions (D-123).
+    pub best_streak: u32,
+    /// Scheduled routines: each occurrence day in the last [`CHAIN_DAYS`] days up to today,
+    /// oldest first, for the chain calendar (days without one are left out).
+    pub chain: Vec<ChainDay>,
     /// Next occurrence date from today on (`YYYY-MM-DD`), if any.
     pub next_date: Option<String>,
     /// Flexible routines: completed / total in the current window.
@@ -504,6 +509,18 @@ pub struct SeriesStats {
     /// (skipped, deleted or missed ones count as not done, e.g. "worked out 3 of 4").
     pub week_done: u32,
     pub week_total: u32,
+}
+
+/// How many days the chain calendar shows.
+pub const CHAIN_DAYS: i64 = 28;
+
+#[derive(Debug, Serialize, TS, utoipa::ToSchema)]
+#[ts(export)]
+pub struct ChainDay {
+    /// `YYYY-MM-DD`
+    pub date: String,
+    /// `done`, `missed`, `skipped` or `open` (today or not decided yet).
+    pub outcome: String,
 }
 
 /// Statuses of the task(s) of each occurrence day, in date order.
@@ -630,6 +647,25 @@ pub async fn stats(state: &AppState, user: &User, s: &Series) -> anyhow::Result<
             .filter(|(d, sts)| *d >= ws && *d <= we && day_outcome(sts, false) == Outcome::Done)
             .count() as u32;
     }
+    let chain: Vec<ChainDay> = if s.mode == "flexible" {
+        vec![]
+    } else {
+        let from = today - Duration::days(CHAIN_DAYS - 1);
+        per_day(&rows)
+            .iter()
+            .filter(|(d, _)| *d >= from && *d <= today)
+            .map(|(d, sts)| ChainDay {
+                date: fmt(*d),
+                outcome: match day_outcome(sts, *d >= today) {
+                    Outcome::Done => "done",
+                    Outcome::Missed => "missed",
+                    Outcome::Skipped => "skipped",
+                    Outcome::Pending => "open",
+                }
+                .into(),
+            })
+            .collect()
+    };
     let (mut window_done, mut window_total) = (0, 0);
     let outcomes: Vec<Outcome> = if s.mode == "flexible" {
         // One outcome per window: done when every slot is done.
@@ -687,6 +723,8 @@ pub async fn stats(state: &AppState, user: &User, s: &Series) -> anyhow::Result<
     Ok(SeriesStats {
         series_id: s.id.clone(),
         streak: streak(&outcomes),
+        best_streak: best_streak(&outcomes),
+        chain,
         next_date,
         window_done,
         window_total,
