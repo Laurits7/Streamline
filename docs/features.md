@@ -128,7 +128,7 @@ More in [Integrations](guides/integrations.md).
   shows a card with its main facts.
 - **Installable app with notifications** (over HTTPS): add it to your phone's home screen and
   get reminders even when it's closed; read your day offline.
-- **Linux desktop app** that keeps working offline, or runs on one computer without a server.
+- **Linux desktop app** (Arch, Debian and Ubuntu, Fedora) that keeps working offline, or runs on one computer without a server.
   See [Desktop app](getting-started/desktop.md).
 - **Daily automatic backups** and a versioned JSON [API](api.md).
 - **Built-in help** and a guided tour on first sign-in.

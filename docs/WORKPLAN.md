@@ -878,7 +878,7 @@ Owner request of 2026-12-02. Next version not planned yet.
 - [x] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
       its length, move blocks, and draw a new block on empty time (iPad Safari and Chromium);
       menu alternatives stay (§6.12); tests for the time maths; help.
-- [ ] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it
+- [x] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it
       in a clean Fedora container; docs.
 - [ ] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
       notifications; APK built in CI and attached to the release; docs.

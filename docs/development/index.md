@@ -18,7 +18,7 @@ crates/server   Axum HTTP API, auth, SSE, background jobs, embedded web app
 crates/desktop  Linux desktop app (Tauri 2; its own Cargo workspace and lock file)
 migrations      SQLite schema
 web             Svelte 5 + Vite single-page app
-packaging       .desktop file, .deb and tarball scripts, AUR PKGBUILDs
+packaging       .desktop file, .deb, .rpm and tarball scripts, AUR PKGBUILDs
 docs            this site, plus the spec, work plan and decisions
 ```
 

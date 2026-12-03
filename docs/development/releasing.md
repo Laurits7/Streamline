@@ -10,7 +10,7 @@
    The version bump must be in the tagged commit: the desktop job checks the app's version
    against the tag.
 6. CI publishes the image; the *Release* workflow creates the GitHub release with the compose
-   file and attaches the desktop `.deb` and tarball.
+   file and attaches the desktop `.deb`, `.rpm` and tarball.
 
 ## AUR
 

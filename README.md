@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/Laurits7/Streamline)](https://github.com/Laurits7/Streamline/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/github/license/Laurits7/Streamline)](LICENSE)
 [![Image](https://img.shields.io/badge/image-ghcr.io%2Flaurits7%2Fstreamline-2496ED?logo=docker&logoColor=white)](https://github.com/Laurits7/Streamline/pkgs/container/streamline)
-[![Desktop app](https://img.shields.io/badge/desktop-Linux%20%28.deb%2C%20tarball%29-FCC624?logo=linux&logoColor=black)](#desktop-app-linux)
+[![Desktop app](https://img.shields.io/badge/desktop-Linux%20%28.deb%2C%20.rpm%2C%20tarball%29-FCC624?logo=linux&logoColor=black)](#desktop-app-linux)
 
 [![rustfmt](https://img.shields.io/badge/rustfmt-checked-success?logo=rust)](.github/workflows/ci.yml)
 [![clippy](https://img.shields.io/badge/clippy-no%20warnings-success?logo=rust)](.github/workflows/ci.yml)
@@ -70,6 +70,7 @@ login, and keeps working offline. Install it from a
 ```sh
 yay -S streamline-desktop-bin                              # Arch Linux (AUR); streamline-desktop builds it
 sudo apt install ./streamline-desktop_<version>_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./streamline-desktop-<version>-1.x86_64.rpm  # Fedora
 ```
 
 On other distributions, unpack `streamline-desktop-<version>-x86_64-linux.tar.gz` into `/` or
