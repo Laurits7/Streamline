@@ -97,6 +97,7 @@ export type Route =
   | { name: 'focus' }
   | { name: 'projects' }
   | { name: 'project'; id: string }
+  | { name: 'task'; id: string }
   | { name: 'settings' }
   | { name: 'help' }
   | { name: 'notfound' }
@@ -132,6 +133,7 @@ export function match(path: string): Route {
   if (p === '/focus') return { name: 'focus' }
   if (p === '/projects') return { name: 'projects' }
   if ((m = p.match(/^\/projects\/([0-9A-Za-z]+)$/))) return { name: 'project', id: m[1] }
+  if ((m = p.match(/^\/task\/([0-9A-Za-z]+)$/))) return { name: 'task', id: m[1] }
   if (p === '/settings') return { name: 'settings' }
   if (p === '/help') return { name: 'help' }
   return { name: 'notfound' }

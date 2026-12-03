@@ -116,6 +116,8 @@ More in [Integrations](guides/integrations.md).
 
 - **Live sync**: changes appear instantly on all your devices.
 - **Back and forward** arrows at the top of every page, also in the installed phone app.
+- **Task pages**: every task has its own page and address; with a mouse, resting on a task
+  shows a card with its main facts.
 - **Installable app with notifications** (over HTTPS): add it to your phone's home screen and
   get reminders even when it's closed; read your day offline.
 - **Linux desktop app** that keeps working offline, or runs on one computer without a server.

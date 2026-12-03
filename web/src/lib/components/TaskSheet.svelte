@@ -17,7 +17,7 @@
   import Checklist from './Checklist.svelte'
   import GoalLinks from './GoalLinks.svelte'
 
-  let { id }: { id: string } = $props()
+  let { id, page = false }: { id: string; page?: boolean } = $props()
 
   const task = $derived(store.tasks.get(id))
   const entry = $derived(store.entryForTask(id))
@@ -105,7 +105,7 @@
 </script>
 
 {#if task}
-  <Sheet title="Edit task" onclose={close}>
+  <Sheet title="Edit task" onclose={close} {page}>
     {#snippet header()}
       <div class="head">
         <Check
@@ -148,7 +148,7 @@
       <div class="routine-box">
         <Icon name="calendar" size={16} />
         <span>
-          For <button class="link" onclick={() => { ui.event = ev.id; ui.editing = null }}>{ev.title}</button>
+          For <button class="link" onclick={() => { ui.event = ev.id; if (!page) ui.editing = null }}>{ev.title}</button>
           <span class="muted"> · {shortDate(store.eventDate(ev), store.today)}{ev.all_day ? '' : `, ${localTime(ev.start_at!, store.me?.timezone ?? 'UTC')}`}</span>
         </span>
         <div class="acts">
@@ -167,7 +167,7 @@
         </span>
         <div class="acts">
           {#if task.status === 'open'}<button class="btn small" onclick={() => store.updateTask(id, { status: 'skipped' })}>Skip this time</button>{/if}
-          {#if series}<button class="btn small" onclick={() => { ui.routine = series.id; ui.editing = null }}>Edit routine</button>{/if}
+          {#if series}<button class="btn small" onclick={() => { ui.routine = series.id; if (!page) ui.editing = null }}>Edit routine</button>{/if}
         </div>
       </div>
       {#if task.status === 'open'}
@@ -197,7 +197,7 @@
 
     {#if task.status === 'open'}
       <div class="quick">
-        <button class="btn primary small" onclick={() => { store.focus('start', id); ui.editing = null; router.go('/focus') }}>
+        <button class="btn primary small" onclick={() => { store.focus('start', id); if (!page) ui.editing = null; router.go('/focus') }}>
           <Icon name="target" size={14} /> Focus on this
         </button>
         <button class="chip" class:on={!!task.started_at} aria-pressed={!!task.started_at} onclick={() => store.setInProgress(id, !task.started_at)}>
@@ -524,6 +524,8 @@
       <button class="btn danger" onclick={remove}><Icon name="trash" size={16} /> Delete</button>
     </footer>
   </Sheet>
+{:else if page}
+  <p class="empty">This task doesn't exist any more, or isn't shared with you. <a href="/">Go to today</a></p>
 {/if}
 
 <style>

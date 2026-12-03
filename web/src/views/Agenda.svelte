@@ -4,6 +4,7 @@
   import { timeRange } from '../lib/calendar'
   import Check from '../lib/components/Check.svelte'
   import Icon from '../lib/components/Icon.svelte'
+  import { hovercard } from '../lib/hovercard.svelte'
   import { addDays, dayLabel, longDate, weekOf as weekOfDate } from '../lib/dates'
   import { router } from '../lib/router.svelte'
   import { store } from '../lib/store.svelte'
@@ -101,7 +102,7 @@
               title={t && store.tooEarly(t) ? store.earlyTitle(t) : undefined}
               onclick={() => store.toggleDone(r.taskId)}
               label="Complete {r.title}" />
-            <button class="what" onclick={() => (ui.editing = r.taskId)}>{r.title}</button>
+            <button class="what" use:hovercard={r.taskId} onclick={() => (ui.editing = r.taskId)}>{r.title}</button>
             <button class="icon-btn edit" aria-label="Edit {r.title}" title="Edit" onclick={() => (ui.editing = r.taskId)}><Icon name="edit" size={15} /></button>
           </div>
           {@const steps = store.tasks.get(r.taskId)?.checklist ?? []}

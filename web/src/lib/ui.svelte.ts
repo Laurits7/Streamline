@@ -1,22 +1,50 @@
 // Global UI state: which sheets are open.
-export const ui = $state({
-  /** Task id being edited in the task sheet. */
-  editing: null as string | null,
+import { match, router } from './router.svelte'
+
+class Ui {
+  /** Task shown in the sheet over the focus view, which a task page would leave. */
+  sheetTask = $state<string | null>(null)
   /** Date for which the "pull in tasks" sheet is open. */
-  pullFor: null as string | null,
+  pullFor = $state<string | null>(null)
   /** Routine being edited: an id, 'new', or null. */
-  routine: null as string | null,
+  routine = $state<string | null>(null)
   /** Workflow template being edited ('new' or an id), or started. */
-  workflow: null as string | null,
-  startWorkflow: null as string | null,
+  workflow = $state<string | null>(null)
+  startWorkflow = $state<string | null>(null)
   /** Calendar event (instance id) shown in the event sheet. */
-  event: null as string | null,
+  event = $state<string | null>(null)
   /** Step of the guided tour being shown, or null. */
-  tour: null as number | null,
+  tour = $state<number | null>(null)
   /** The command palette (Ctrl+K) and the keyboard shortcut list (?) (10.2). */
-  palette: false,
-  shortcuts: false,
-})
+  palette = $state(false)
+  shortcuts = $state(false)
+
+  /**
+   * The task being viewed. Tasks open on their own page (`/task/<id>`, D-119), so
+   * setting this navigates there and clearing it goes back; over the focus view they
+   * open in a sheet instead.
+   */
+  get editing(): string | null {
+    if (this.sheetTask) return this.sheetTask
+    const r = match(router.path)
+    return r.name === 'task' ? r.id : null
+  }
+  set editing(id: string | null) {
+    const r = match(router.path)
+    if (id === null) {
+      if (this.sheetTask) this.sheetTask = null
+      else if (r.name === 'task') router.canBack ? router.back() : router.go('/')
+    } else if (r.name === 'focus') this.sheetTask = id
+    else {
+      // Close whatever sheet opened it (an event, the palette), then go to the page.
+      this.event = null
+      this.palette = false
+      router.go(`/task/${id}`)
+    }
+  }
+}
+
+export const ui = new Ui()
 
 // Collapsed projects in project trees (remembered in this browser only).
 const KEY = 'sl.collapsed'

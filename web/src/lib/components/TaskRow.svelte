@@ -4,6 +4,7 @@
   import type { Task } from '../api/types/Task'
   import { fmtMinutes, shortDate } from '../dates'
   import { draggable } from '../dnd.svelte'
+  import { hovercard } from '../hovercard.svelte'
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
   import Check from './Check.svelte'
@@ -93,7 +94,7 @@
   {:else}
     <span class="status-dot" title={statusLabel[task.status]}><Icon name="x" size={12} /></span>
   {/if}
-  <button class="main" onclick={() => (ui.editing = task.id)}>
+  <button class="main" use:hovercard={task.id} onclick={() => (ui.editing = task.id)}>
     <span class="title">
       {#if entry?.start_time}<span class="time">{entry.start_time}</span>{/if}
       {task.title}

@@ -19,6 +19,7 @@
   import { store } from '../lib/store.svelte'
   import { toast } from '../lib/toast.svelte'
   import { ui } from '../lib/ui.svelte'
+  import { hovercard } from '../lib/hovercard.svelte'
   import { localParts } from '../lib/waiting'
   import { onFor } from '../lib/ongoing'
 
@@ -282,7 +283,7 @@
 
     {#if next}
       <div class="next card">
-        <button class="next-main" onclick={() => (ui.editing = next.task.id)}>
+        <button class="next-main" use:hovercard={next.task.id} onclick={() => (ui.editing = next.task.id)}>
           <span class="label">{next.label}</span>
           <span class="next-title">{next.task.title}</span>
           {#if next.label === 'Check back' && next.task.waiting_note}<span class="muted next-note">{next.task.waiting_note}</span>{/if}

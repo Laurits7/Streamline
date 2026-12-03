@@ -265,7 +265,7 @@
 
   <section id="tasks">
     <h2><Icon name="edit" size={18} /> Tasks and their details</h2>
-    <p>Tap a task, or its pencil button, to open its details. Changes save immediately. The arrows at the top of every page go back and forward through the pages you opened, like a browser's (also in the installed phone app, which has no browser buttons).</p>
+    <p>Tap a task, or its pencil button, to open its page (each task has its own address, <code>/task/…</code>, so you can bookmark it or go back to where you were). Changes save immediately. With a mouse, rest the pointer on a task for a moment to see its main facts (when, due date, estimate, checklist, project, the start of its notes) without opening it. The arrows at the top of every page go back and forward through the pages you opened, like a browser's (also in the installed phone app, which has no browser buttons).</p>
     <ul>
       <li><strong>Day plan</strong>: plan it for today, tomorrow or any date, set a time and a duration, or unplan it.</li>
       <li><strong>Project</strong> and <strong>due date</strong>.</li>

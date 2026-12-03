@@ -8,6 +8,7 @@
   import Icon from './lib/components/Icon.svelte'
   import PullSheet from './lib/components/PullSheet.svelte'
   import TaskSheet from './lib/components/TaskSheet.svelte'
+  import HoverCard from './lib/components/HoverCard.svelte'
   import EventSheet from './lib/components/EventSheet.svelte'
   import Toasts from './lib/components/Toasts.svelte'
   import FocusTicker from './lib/components/FocusTicker.svelte'
@@ -268,7 +269,7 @@
 {:else if route.name === 'focus'}
   <FocusTicker />
   {#await import('./views/Focus.svelte') then m}<m.default />{/await}
-  {#if ui.editing}<TaskSheet id={ui.editing} />{/if}
+  {#if ui.sheetTask}<TaskSheet id={ui.sheetTask} />{/if}
 {:else}
   <FocusTicker />
   <MiniTimer />
@@ -379,6 +380,8 @@
         {#await import('./views/Projects.svelte') then m}<m.default />{/await}
       {:else if route.name === 'project'}
         {#await import('./views/TaskList.svelte') then m}{#key route.id}<m.default projectId={route.id} />{/key}{/await}
+      {:else if route.name === 'task'}
+        {#key route.id}<TaskSheet id={route.id} page />{/key}
       {:else if route.name === 'help'}
         {#await import('./views/Help.svelte') then m}<m.default />{/await}
       {:else if route.name === 'settings'}
@@ -399,7 +402,7 @@
     </nav>
   </div>
 
-  {#if ui.editing}<TaskSheet id={ui.editing} />{/if}
+  {#if ui.sheetTask}<TaskSheet id={ui.sheetTask} />{/if}
   {#if ui.event}<EventSheet id={ui.event} />{/if}
   {#if ui.pullFor}<PullSheet date={ui.pullFor} />{/if}
   {#if ui.routine}{#key ui.routine}<RoutineSheet id={ui.routine} />{/key}{/if}
@@ -419,6 +422,7 @@
 {/if}
 
 {#if phase === 'app' && ui.tour !== null}{#await import('./lib/components/Tour.svelte') then m}<m.default />{/await}{/if}
+{#if phase === 'app'}<HoverCard />{/if}
 <Toasts />
 <div class="sr-only" aria-live="polite">{live.message}</div>
 

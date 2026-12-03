@@ -859,10 +859,10 @@ Owner request of 2026-12-02. Next version not planned yet.
       "can't edit on a phone" report couldn't be reproduced in Chromium's iPhone emulation
       (tapping opens the task in Inbox, Today, the timeline, Agenda and Week); waiting for
       the owner's steps and a check on a real iPhone after the zoom fix.
-- [ ] **14.2 Task and project pages, hover card** (D-119): `/task/<id>` page with everything the
+- [x] **14.2 Task and project pages, hover card** (D-119): `/task/<id>` page with everything the
       sheet has; the project page gets the project sheet's settings; every opener goes to the
       page; hover card (desktop) and long-press card (touch) with the main facts; tests; help
-      and CHANGELOG.
+      and CHANGELOG. *As built:* projects already had a page; the card is mouse only (D-119).
 - [ ] **14.3 Streak tracker** (D-123): current and best streak per routine (`domain`, tested),
       flame count on rows and Today, chain calendar on the routine; chores lose Skip (client
       and server); help and CHANGELOG.

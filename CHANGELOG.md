@@ -4,6 +4,10 @@
 
 - Back and forward arrows at the top of every page, so the installed phone app (which has
   no browser buttons) can go back too.
+- Tasks open on their own page (`/task/…`) instead of a panel on the side, so back and
+  forward work and a task can be bookmarked. Over the focus view they still open in a panel.
+- Resting the mouse on a task shows a card with its main facts: when it's planned, due
+  date, estimate, checklist progress, who it's for, its project and the start of its notes.
 - A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
 - Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
   use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).

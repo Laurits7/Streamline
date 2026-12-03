@@ -13,6 +13,7 @@
   import { dnd, draggable, droppable, type DragItem } from '../dnd.svelte'
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
+  import { hovercard } from '../hovercard.svelte'
   import BlockSheet from './BlockSheet.svelte'
   import Check from './Check.svelte'
   import ChecklistPopover from './ChecklistPopover.svelte'
@@ -313,7 +314,8 @@
             </span>
             <button
               class="body"
-              title="{b.task.title} · {b.entry.start_time}–{hhmm(Math.min(b.start + b.dur, 1440))}"
+              use:hovercard={b.task.checklist.length ? '' : b.task.id}
+              title={b.task.checklist.length ? `${b.task.title} · ${b.entry.start_time}–${hhmm(Math.min(b.start + b.dur, 1440))}` : undefined}
               onclick={() => Date.now() - heldAt > 800 && (ui.editing = b.task.id)}>
               <span class="title">{#if clashes.has(b.entry.id)}<span class="warn" aria-label="Overlaps">⚠</span> {/if}{b.task.title}</span>
               <span class="time">{b.entry.start_time}–{hhmm(Math.min(b.start + b.dur, 1440))} · {fmtMinutes(b.dur)}</span>
