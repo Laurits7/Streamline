@@ -882,7 +882,7 @@ Owner request of 2026-12-02. Next version not planned yet.
       in a clean Fedora container; docs.
 - [x] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
       notifications; APK built in CI and attached to the release; docs.
-- [ ] **14.8 Phase gate** (Part D).
+- [x] **14.8 Phase gate** (Part D). Tests, clippy, web checks and strict docs green; image 16.9 MB, idle 10.4 MiB, initial payload 128.0 KB (resource log); no test passwords in test output; types regenerated with no change. Left to the owner: the manual smoke test on phone and desktop behind the HTTPS proxy, the Android signing secrets, and tagging the pre-release.
 
 ---
 

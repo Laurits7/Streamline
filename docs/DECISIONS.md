@@ -250,5 +250,6 @@ Any of them can be revisited when the chunk that implements it starts.
 | End of v1.4 (Phases 10, 7.3/7.6/7.7, 8) | 16.2 MB | 9.0 MiB (fresh container, 20 s) | 110.4 KB initial | not re-measured | 2026-10-15 |
 | End of v1.5 (Phases 11, 12) | 16.7 MB | 9.4 MiB (fresh container, 20 s) | 117.7 KB initial | not re-measured | 2026-10-18 |
 | Phase 13 (household chores) | not measured | not measured | 119.6 KB initial | not re-measured | 2026-10-30 |
+| Phase 14 (chores page, streaks, tablet DnD, Fedora and Android apps) | 16.9 MB | 10.4 MiB (fresh container, 20 s) | 128.0 KB initial | not re-measured | 2026-12-03 |
 
 Desktop app (Linux, release build, signed in to a server, idle on Today for 45 s, 2026-10-14): **294 MiB PSS** in total: the app process 91, WebKit's web process 170, its network process 33. RSS adds up to 548 MiB but counts shared libraries once per process. Most of it is the web engine itself.
