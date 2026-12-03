@@ -1,5 +1,19 @@
 // Global UI state: which sheets are open.
+import type { ChecklistItem } from './api/types/ChecklistItem'
 import { match, router } from './router.svelte'
+
+export type RoutineDraft = {
+  title: string
+  notes: string
+  checklist: ChecklistItem[]
+  estimate_min: number | null
+  difficulty: number | null
+  project_id: string | null
+  place_id: string | null
+  owner_group_id: string | null
+  task_type_id: string | null
+  onsaved?: (seriesId: string) => void
+}
 
 class Ui {
   /** Task shown in the sheet over the focus view, which a task page would leave. */
@@ -8,6 +22,8 @@ class Ui {
   pullFor = $state<string | null>(null)
   /** Routine being edited: an id, 'new', or null. */
   routine = $state<string | null>(null)
+  /** What a new routine starts with (a chore being repeated, D-122), and what to do once saved. */
+  routineDraft = $state<RoutineDraft | null>(null)
   /** Workflow template being edited ('new' or an id), or started. */
   workflow = $state<string | null>(null)
   startWorkflow = $state<string | null>(null)

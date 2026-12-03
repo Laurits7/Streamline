@@ -87,6 +87,7 @@ export type Route =
   | { name: 'join' }
   | { name: 'tasks' }
   | { name: 'routines' }
+  | { name: 'chores' }
   | { name: 'occasions' }
   | { name: 'summary'; date: string | null }
   | { name: 'tracking'; date: string | null }
@@ -120,6 +121,7 @@ export function match(path: string): Route {
   if (/^\/join\/[0-9A-Za-z_-]+$/.test(p)) return { name: 'join' }
   if (p === '/tasks') return { name: 'tasks' }
   if (p === '/routines') return { name: 'routines' }
+  if (p === '/chores') return { name: 'chores' }
   if (p === '/occasions') return { name: 'occasions' }
   if (p === '/summary') return { name: 'summary', date: null }
   if ((m = p.match(/^\/summary\/(\d{4}-\d{2}-\d{2})$/))) return { name: 'summary', date: m[1] }

@@ -22,7 +22,7 @@ use crate::{
     visibility,
 };
 
-async fn load_visible(
+pub(crate) async fn load_visible(
     conn: &mut sqlx::SqliteConnection,
     user: &AuthUser,
     id: &str,

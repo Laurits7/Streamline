@@ -9422,3 +9422,86 @@ async fn chores_cant_be_skipped_and_stats_have_best_streak_and_chain() {
     assert_eq!(chain.last().unwrap()["date"], ymd(today));
     assert_eq!(chain.last().unwrap()["outcome"], "done");
 }
+
+#[tokio::test]
+async fn chores_are_default_tasks_with_a_routine() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let anna = t.user(&admin, "anna").await;
+    let ben = t.user(&admin, "ben").await;
+
+    // Ben's routine: Anna can't link it to her chore.
+    let (_, bens, _) = t
+        .req(
+            "POST",
+            "/api/v1/series",
+            Some(&ben),
+            Some(json!({"title": "Mine", "mode": "repeat", "rrule": "FREQ=DAILY"})),
+        )
+        .await;
+    let (s, _, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "chore": true, "series_id": bens["id"]})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+
+    // A personal chore, then repeated by a routine of her own.
+    let (s, chore, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "chore": true})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{chore}");
+    assert_eq!(chore["chore"], true);
+    assert!(chore["series_id"].is_null());
+    let id = chore["id"].as_str().unwrap();
+    let (_, routine, _) = t
+        .req(
+            "POST",
+            "/api/v1/series",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "mode": "repeat", "rrule": "FREQ=DAILY"})),
+        )
+        .await;
+    let (s, v, _) = t
+        .req(
+            "PATCH",
+            &format!("/api/v1/task-templates/{id}"),
+            Some(&anna),
+            Some(json!({"series_id": routine["id"]})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{v}");
+    assert_eq!(v["series_id"], routine["id"]);
+    let (_, sync, _) = t.req("GET", "/api/v1/sync", Some(&anna), None).await;
+    assert_eq!(sync["task_templates"][0]["chore"], true);
+    assert_eq!(sync["task_templates"][0]["series_id"], routine["id"]);
+
+    // Stops repeating, and stops being a chore; plain default tasks aren't chores.
+    let (_, v, _) = t
+        .req(
+            "PATCH",
+            &format!("/api/v1/task-templates/{id}"),
+            Some(&anna),
+            Some(json!({"series_id": null, "chore": false})),
+        )
+        .await;
+    assert!(v["series_id"].is_null());
+    assert_eq!(v["chore"], false);
+    let (_, plain, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Pack bag"})),
+        )
+        .await;
+    assert_eq!(plain["chore"], false);
+}

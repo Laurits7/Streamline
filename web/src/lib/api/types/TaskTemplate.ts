@@ -17,4 +17,12 @@ kinds: Array<TemplateKind>, estimate_min: number | null, difficulty: number | nu
 /**
  * `null` = the default type.
  */
-task_type_id: string | null, project_id: string | null, place_id: string | null, created_at: string, updated_at: string, deleted_at: string | null, rev: number, };
+task_type_id: string | null, project_id: string | null, place_id: string | null, created_at: string, updated_at: string, deleted_at: string | null, rev: number, 
+/**
+ * A chore (D-122): listed on the Chores page and marked in quick-add.
+ */
+chore: boolean, 
+/**
+ * The routine that repeats this chore, if any.
+ */
+series_id: string | null, };

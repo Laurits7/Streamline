@@ -68,6 +68,9 @@ Everything below is in the app today. *Help* inside the app explains each one st
 - **Prerequisites and multi-step chores**: tasks can wait for other tasks (plus an extra wait,
   e.g. while the washing machine runs); chores like laundry (wash → dry → fold) with variants
   per load; only the current step shows as ready.
+- **Chores page**: chores for a group (wash dishes) or just you (walk the dog), shown as
+  Group, Personal or All. Add one now, for a chosen day, or let it repeat; "Add a task…"
+  suggests them with a *chore* tag and who they're for.
 
 ## Household
 

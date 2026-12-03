@@ -290,6 +290,7 @@
         <a href="/inbox" class="drop-zone" draggable="false" aria-current={active('inbox') ?? active('triage')} use:droppable={toProject(null)}><Icon name="inbox" /> Inbox</a>
         <a href="/tasks" draggable="false" aria-current={active('tasks')}><Icon name="list" /> All tasks</a>
         <a href="/routines" draggable="false" aria-current={active('routines')}><Icon name="repeat" /> Routines</a>
+        <a href="/chores" draggable="false" aria-current={active('chores')}><Icon name="home" /> Chores</a>
         <a href="/focus" draggable="false"><Icon name="target" /> Focus</a>
         <h2 class="group">Reflect</h2>
         <a href="/tracking" draggable="false" aria-current={active('tracking')}><Icon name="droplet" /> Tracking</a>
@@ -370,6 +371,8 @@
         {#await import('./views/WeekTemplate.svelte') then m}<m.default />{/await}
       {:else if route.name === 'agenda'}
         {#await import('./views/Agenda.svelte') then m}<m.default start={route.start} />{/await}
+      {:else if route.name === 'chores'}
+        {#await import('./views/Chores.svelte') then m}<m.default />{/await}
       {:else if route.name === 'routines'}
         {#await import('./views/Routines.svelte') then m}<m.default />{/await}
       {:else if route.name === 'tasks'}

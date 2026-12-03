@@ -804,15 +804,17 @@ class Store {
 
   // ---- tasks ----------------------------------------------------------------
 
-  createTask(input: { title: string; project_id?: string | null; day?: string } & TaskPatch): string {
+  createTask(input: { title: string; project_id?: string | null; day?: string; owner_group_id?: string | null } & TaskPatch): string {
     const id = ulid()
     const projectId = input.project_id ?? null
     const siblings = this.tasksIn(projectId)
     const ts = now()
+    // A project's group owns its tasks; without a project, a task can be shared straight away.
+    const groupId = projectId ? (this.projects.get(projectId)?.owner_group_id ?? null) : (input.owner_group_id ?? null)
     const task: Task = {
       id,
-      owner_user_id: projectId && this.projects.get(projectId)?.owner_group_id ? null : (this.me?.id ?? null),
-      owner_group_id: projectId ? (this.projects.get(projectId)?.owner_group_id ?? null) : null,
+      owner_user_id: groupId ? null : (this.me?.id ?? null),
+      owner_group_id: groupId,
       assignee_user_id: null,
       project_id: projectId,
       title: input.title,
@@ -1646,6 +1648,8 @@ class Store {
       ...(tpl.task_type_id && this.taskTypes.has(tpl.task_type_id) ? { task_type_id: tpl.task_type_id } : {}),
       ...(tpl.place_id && this.places.has(tpl.place_id) ? { place_id: tpl.place_id } : {}),
       project_id: projectId,
+      // A group's chore is the group's task (D-122), for whoever gets to it.
+      ...(tpl.chore && tpl.owner_group_id && !projectId ? { owner_group_id: tpl.owner_group_id } : {}),
       ...(ctx.day && !idea ? { day: ctx.day } : {}),
     }))
   }

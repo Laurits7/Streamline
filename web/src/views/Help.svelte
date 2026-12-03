@@ -13,6 +13,7 @@
     ['blocks', 'Time blocks, overlaps and suggested times'],
     ['dnd', 'Drag and drop'],
     ['routines', 'Routines and repeating tasks'],
+    ['chores', 'Chores'],
     ['steps', 'Prerequisites and multi-step chores'],
     ['views', 'List, board and matrix'],
     ['focus', 'Focus timer'],
@@ -190,6 +191,26 @@
       Skipped ones don't break it, a missed one does. A <strong>chore</strong> has no streak, and can't be skipped or
       marked <em>won't do</em>: it stays until it's done. For things you <em>don't</em> do, like “No sweets today”, add a
       <a href="/goals">habit</a>: it has a streak too.
+    </p>
+  </section>
+
+  <section id="chores">
+    <h2><Icon name="home" size={18} /> Chores</h2>
+    <p>
+      The <a href="/chores">Chores</a> page keeps the things that need doing again and again. A chore is for a
+      <strong>group</strong> (“Wash dishes” for the household) or <strong>personal</strong> (“Walk the dog”); switch
+      between <em>Group</em>, <em>Personal</em> and <em>All</em> at the top. Add a new one at the bottom and pick who
+      it's for.
+    </p>
+    <p>
+      <strong>Add now</strong> puts it on today's plan; <strong>Schedule…</strong> adds it for a day you choose.
+      <strong>Repeat…</strong> makes it a routine (filled in from the chore; pick the days), and from then on it shows
+      how often it repeats. A household's chore becomes a shared task that anyone in the group can tick off. Like every
+      chore, it can't be skipped: it stays until it's done.
+    </p>
+    <p>
+      “Add a task…” suggests chores as you type, with a <em>chore</em> tag and who they're for. The pencil on a chore
+      edits its steps, kinds and estimate; any default task can be made a chore in Settings → Default tasks.
     </p>
   </section>
 

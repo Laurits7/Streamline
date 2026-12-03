@@ -14,6 +14,10 @@
   and the Goals page shows the best streak and the same four-week chain.
 - Chores (routines that carry on until done) can't be skipped or marked "won't do" any
   more, and don't show a streak.
+- A **Chores** page: chores for the household (wash dishes) or just you (walk the dog), in
+  Group, Personal and All views. Add one now, schedule it for a day, or let it repeat
+  (a routine that carries on until done). "Add a task…" suggests chores with a *chore* tag
+  and who they're for. A household's chore becomes a shared task anyone in it can do.
 - A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
 - Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
   use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).

@@ -7,6 +7,7 @@
   import type { ChecklistItem } from '../api/types/ChecklistItem'
   import type { TaskTemplate } from '../api/types/TaskTemplate'
   import type { DefaultMatch } from '../defaults'
+  import { choreOwner } from '../chores'
   import { store } from '../store.svelte'
   import { ulid } from '../ulid'
   import Icon from './Icon.svelte'
@@ -193,6 +194,13 @@
               <span class="t">{m.tpl.title}</span>
               <span class="muted">{m.tpl.kinds.length ? kindsLabel(m.tpl) : steps(m.tpl.checklist.length)}</span>
             {/if}
+            {#if m.tpl.chore}
+              {@const who = choreOwner(m.tpl, store.groupName.bind(store))}
+              <span class="tag">chore</span>
+              <span class="who" title={who.group ? `A chore for ${who.label}` : 'A personal chore'}>
+                {#if who.group}<Icon name="users" size={12} />{/if}{who.label}
+              </span>
+            {/if}
           </button>
         </li>
       {/each}
@@ -351,6 +359,26 @@
   .t {
     color: var(--text);
     font-weight: 550;
+  }
+  .tag,
+  .who {
+    flex: none;
+    font-size: 11px;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  .tag {
+    margin-left: auto;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--border);
+    color: var(--muted);
   }
   .muted {
     font-size: 12px;

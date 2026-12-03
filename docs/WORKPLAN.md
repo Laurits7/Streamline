@@ -867,10 +867,14 @@ Owner request of 2026-12-02. Next version not planned yet.
       flame count on rows and Today, chain calendar on the routine; chores lose Skip (client
       and server); help and CHANGELOG. *As built:* habit goals ("No sweets today") get the same
       tracker (owner, 2026-12-03); chores also lose "won't do".
-- [ ] **14.4 Chores catalog** (D-122): `task_templates.chore` (migration), personal or group
+- [x] **14.4 Chores catalog** (D-122): `task_templates.chore` (migration), personal or group
       owner, optional repeat backed by a routine; quick-add shows chores with label and
       personal/group marker; `/chores` tab (Group, Personal, All; Add now, Schedule…); tests;
-      help and CHANGELOG.
+      help and CHANGELOG. *As built:* a group's chore makes a group task; Repeat… opens a
+      filled-in routine and links it (D-122).
+- [ ] **14.4b Day streaks** (D-124): "planned the next day" and "all of a day's tasks done"
+      (days with nothing planned don't count); rule in `domain` with tests; shown on Today
+      and in the summary; help and CHANGELOG.
 - [ ] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
       its length, move blocks, and draw a new block on empty time (iPad Safari and Chromium);
       menu alternatives stay (§6.12); tests for the time maths; help.
