@@ -16,6 +16,7 @@ make types        # regenerate TypeScript types from Rust
 crates/domain   pure logic (day boundaries, recurrence, rollover, planner…), unit-tested
 crates/server   Axum HTTP API, auth, SSE, background jobs, embedded web app
 crates/desktop  Linux desktop app (Tauri 2; its own Cargo workspace and lock file)
+crates/android  Android app (Tauri 2, online only; its own workspace; gen/android is the Gradle project)
 migrations      SQLite schema
 web             Svelte 5 + Vite single-page app
 packaging       .desktop file, .deb, .rpm and tarball scripts, AUR PKGBUILDs
@@ -29,10 +30,21 @@ The desktop app needs `webkit2gtk-4.1` and `libayatana-appindicator` (Debian/Ubu
 `crates/desktop/target/release/streamline-desktop`; `cargo test --manifest-path
 crates/desktop/Cargo.toml` runs its tests (offline sync against a real in-process server).
 
-!!! warning "Two lock files"
-    `crates/desktop` has its own `Cargo.lock`. After changing the server's dependencies,
-    refresh it (`cargo metadata --manifest-path crates/desktop/Cargo.toml --format-version 1`)
-    and commit it: CI builds the desktop app with `--locked`.
+!!! warning "More lock files"
+    `crates/desktop` and `crates/android` have their own `Cargo.lock`. After changing the
+    server's dependencies, refresh the desktop one (`cargo metadata --manifest-path
+    crates/desktop/Cargo.toml --format-version 1`) and commit it: CI builds both apps with
+    `--locked`.
+
+## Android app
+
+`crates/android` is a small Tauri app with the same commands as the desktop app, minus the
+replica, outbox and "this computer only" (D-120). It shares `remote.rs` (the server client)
+with the desktop app. Its Rust code builds and is tested on the desktop target too
+(`cargo test --manifest-path crates/android/Cargo.toml`); the APK needs the Android SDK and NDK
+(see [Android app](../getting-started/android.md#build-it-from-source)). `gen/android` was made
+by `cargo tauri android init` and is kept in the repository, with release signing added to
+`app/build.gradle.kts`.
 
 ## Documentation
 

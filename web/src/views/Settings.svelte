@@ -13,7 +13,7 @@
   import type { UserSummary } from '../lib/api/types/UserSummary'
   import Icon from '../lib/components/Icon.svelte'
   import PlaceSwitcher from '../lib/components/PlaceSwitcher.svelte'
-  import { desktop, invoke, type DesktopStatus } from '../lib/desktop'
+  import { android, desktop, invoke, type DesktopStatus } from '../lib/desktop'
   import { disablePush, enablePush, pushBlocker, pushEnabled } from '../lib/pwa'
   import { REALISTIC_PREF, store } from '../lib/store.svelte'
   import { toast } from '../lib/toast.svelte'
@@ -27,7 +27,7 @@
   let autostart = $state(false)
   let localOnly = $state(false)
   let localPw = $state('')
-  if (desktop) {
+  if (desktop && !android) {
     invoke<boolean>('plugin:autostart|is_enabled').then((v) => (autostart = v)).catch(() => {})
     invoke<DesktopStatus>('status').then((s) => (localOnly = s.mode === 'local')).catch(() => {})
   }
@@ -881,7 +881,17 @@
   </section>
 {/if}
 
-{#if desktop}
+{#if android}
+  <section class="card" id="android">
+    <h2>Android app</h2>
+    {#await invoke<DesktopStatus>('status') then s}
+      <p class="help muted">
+        Connected to <strong>{s.server}</strong> as {s.username}. This phone has its own key, listed under API tokens; signing out removes it. Reminders show
+        as phone notifications while the app runs.
+      </p>
+    {/await}
+  </section>
+{:else if desktop}
   <section class="card" id="desktop">
     <h2>Desktop app</h2>
     {#await invoke<DesktopStatus>('status') then s}
@@ -920,7 +930,7 @@
 {/if}
 
 <section class="card">
-  <button class="btn" onclick={onlogout}><Icon name="logout" size={16} /> {localOnly ? 'Use a server instead' : desktop ? 'Sign out of this computer' : 'Sign out'}</button>
+  <button class="btn" onclick={onlogout}><Icon name="logout" size={16} /> {localOnly ? 'Use a server instead' : android ? 'Sign out of this phone' : desktop ? 'Sign out of this computer' : 'Sign out'}</button>
   {#if localOnly}<p class="help muted">Your data stays in its folder on this computer; choosing “This computer only” again brings it back.</p>{/if}
 </section>
 </div>

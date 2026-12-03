@@ -61,6 +61,14 @@ Next steps: [configuration](https://laurits7.github.io/Streamline/getting-starte
 [HTTPS for the phone app and notifications](https://laurits7.github.io/Streamline/getting-started/https/)
 and [backups and updates](https://laurits7.github.io/Streamline/getting-started/backups-and-updates/).
 
+## Android app
+
+An app for Android phones, connected to your server: download
+`streamline-android-<version>-arm64.apk` from a
+[release](https://github.com/Laurits7/Streamline/releases), sign in once, and get reminders as
+phone notifications. Online only for now; see the
+[Android app docs](https://laurits7.github.io/Streamline/getting-started/android/).
+
 ## Desktop app (Linux)
 
 Streamline in its own window for Linux desktops (x86_64). It stays in the tray, can start at

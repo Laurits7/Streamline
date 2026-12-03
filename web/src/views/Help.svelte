@@ -23,6 +23,7 @@
     ['devices', 'Phones, tablets and sync'],
     ['install', 'Install on your phone, notifications'],
     ['desktop', 'Desktop app (Linux)'],
+    ['android', 'Android app'],
     ['groups', 'Sharing with your household'],
     ['places', 'Places'],
     ['calendar', 'Your calendar and the agenda'],
@@ -647,6 +648,20 @@
       (“Use a server instead”). Your account there is called <code>me</code>: set its password first, in Settings → Desktop app.
       Merging into a server that already has your data isn't supported.
     </p>
+  </section>
+
+  <section id="android">
+    <h2><Icon name="bolt" size={18} /> Android app</h2>
+    <p>
+      The Android app is Streamline in its own app on your phone, connected to your household's server. On first start, enter the
+      server's address (the one you open in the browser) and sign in once; the phone then keeps its own key, listed under API
+      tokens (Settings → Account), and signing out removes it.
+    </p>
+    <ul>
+      <li>It needs the server: without a connection, changes aren't kept (as in the browser). Working offline may come later.</li>
+      <li>Reminders and other notifications show as phone notifications while the app runs, also in the background until Android stops it. To get them even when it's closed, install Streamline from the browser instead (below), which uses push notifications.</li>
+      <li>Exports and backups can't be downloaded in the app yet; use the browser for those.</li>
+    </ul>
   </section>
 
   <section id="install">

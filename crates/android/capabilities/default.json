@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "The app window: Streamline's own commands and events, and notifications. No file system, shell or HTTP access from the page; the server is reached only through the app's commands.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    "allow-status",
+    "allow-connect",
+    "allow-sign-out",
+    "allow-api",
+    "allow-outbox-status",
+    "allow-download",
+    "allow-open-external",
+    "allow-events-open",
+    "allow-events-close"
+  ]
+}

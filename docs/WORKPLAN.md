@@ -880,7 +880,7 @@ Owner request of 2026-12-02. Next version not planned yet.
       menu alternatives stay (§6.12); tests for the time maths; help.
 - [x] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it
       in a clean Fedora container; docs.
-- [ ] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
+- [x] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
       notifications; APK built in CI and attached to the release; docs.
 - [ ] **14.8 Phase gate** (Part D).
 

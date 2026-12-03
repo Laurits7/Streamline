@@ -101,3 +101,65 @@ jobs:
           ls -la out
       - name: Add to the release
         run: gh release upload "$TAG" out/*.tar.gz out/*.deb out/*.rpm --clobber
+
+  # The Android app (D-120), built from the tag and signed with the release key from the
+  # repository secrets ANDROID_KEYSTORE (base64 of the .jks), ANDROID_KEY_ALIAS and
+  # ANDROID_KEY_PASSWORD. Without them it's skipped (an unsigned APK can't be installed).
+  android:
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+    steps:
+      - name: Signing key
+        id: key
+        run: |
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::warning::No ANDROID_KEYSTORE secret: the Android app isn't built (docs/development/releasing.md)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.skip != 'true'
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-java@v5
+        if: steps.key.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.key.outputs.skip != 'true'
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.skip != 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build
+        if: steps.key.outputs.skip != 'true'
+        env:
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          version="${TAG#v}"
+          v=$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' crates/android/Cargo.toml)
+          test "$v" = "$version" || { echo "crates/android is $v, the tag is $TAG: run scripts/bump-version.sh"; exit 1; }
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          (cd web && npm ci && npm run build)
+          cargo install tauri-cli --version "^2" --locked
+          cd crates/android
+          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nkeyAlias=%s\npassword=%s\n' "$RUNNER_TEMP/release.jks" "$KEY_ALIAS" "$KEY_PASSWORD" > gen/android/keystore.properties
+          cargo tauri android build --apk --target aarch64 --ci
+          mkdir -p ../../out
+          cp gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "../../out/streamline-android-$version-arm64.apk"
+          rm gen/android/keystore.properties "$RUNNER_TEMP/release.jks"
+      - name: Add to the release
+        if: steps.key.outputs.skip != 'true'
+        run: gh release upload "$TAG" out/*.apk --clobber

@@ -130,6 +130,7 @@ More in [Integrations](guides/integrations.md).
   get reminders even when it's closed; read your day offline.
 - **Linux desktop app** (Arch, Debian and Ubuntu, Fedora) that keeps working offline, or runs on one computer without a server.
   See [Desktop app](getting-started/desktop.md).
+- **Android app** connected to your server, with phone notifications. See [Android app](getting-started/android.md).
 - **Daily automatic backups** and a versioned JSON [API](api.md).
 - **Built-in help** and a guided tour on first sign-in.
 

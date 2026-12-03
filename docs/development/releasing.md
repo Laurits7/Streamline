@@ -10,7 +10,23 @@
    The version bump must be in the tagged commit: the desktop job checks the app's version
    against the tag.
 6. CI publishes the image; the *Release* workflow creates the GitHub release with the compose
-   file and attaches the desktop `.deb`, `.rpm` and tarball.
+   file and attaches the desktop `.deb`, `.rpm` and tarball, and the Android APK.
+
+## Android signing key
+
+The Android APK is signed with one key for every release (Android refuses an update signed
+with another key). Create it once and keep a copy somewhere safe:
+
+```sh
+keytool -genkeypair -v -keystore streamline-release.jks -alias streamline \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 streamline-release.jks   # the value of ANDROID_KEYSTORE
+```
+
+Add the repository secrets (*Settings → Secrets and variables → Actions*): `ANDROID_KEYSTORE`
+(the base64 above), `ANDROID_KEY_ALIAS` (`streamline`) and `ANDROID_KEY_PASSWORD` (the store
+password; use the same one for the key). Without them the release has no APK and the *android*
+job says so.
 
 ## AUR
 
