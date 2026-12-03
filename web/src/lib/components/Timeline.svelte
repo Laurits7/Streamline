@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Day timeline: drop tasks on it to give them a time, drag blocks to move them,
-  // drag a block's bottom edge to change its duration (15-minute steps). Calendar events
+  // Day timeline: drop tasks on it to give them a time, drag blocks to move them, drag a
+  // block's top or bottom edge to change its times (15-minute steps), and draw on empty
+  // time to add a task or a time block there (touch: hold first, D-118). Calendar events
   // are shown alongside, read-only. Items with a checklist open it in a popover on hover,
   // long-press (touch) or their "2/4" chip (D-81).
   import { tick, untrack } from 'svelte'
@@ -14,6 +15,7 @@
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
   import { hovercard } from '../hovercard.svelte'
+  import { DAY, SNAP, drawRange, endTime, hhmm, moveRange, resizeEnd, resizeStart, toMin, type Range } from '../timegrid'
   import BlockSheet from './BlockSheet.svelte'
   import Check from './Check.svelte'
   import ChecklistPopover from './ChecklistPopover.svelte'
@@ -73,22 +75,19 @@
 
   const PX = 0.9 // pixels per minute (54 px per hour)
   const MIN_H = 26 // shortest an item is drawn (minutes): one line of text
-  const SNAP = 15
-  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
-  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
   const durOf = (i: Item) => i.entry.duration_min ?? i.task.estimate_min ?? 30
 
   let scroller: HTMLDivElement
   let grid: HTMLDivElement
   let preview = $state<{ start: number; dur: number } | null>(null)
-  let resizing = $state<{ id: string; dur: number } | null>(null)
+  let resizing = $state<{ id: string; start: number; dur: number } | null>(null)
 
   type Block = Item & Slot
   type EventBlock = DayEvent & Slot
   const layout = $derived.by(() => {
     const tasks: Block[] = items.map((i) => ({
       ...i,
-      start: toMin(i.entry.start_time!),
+      start: resizing?.id === i.entry.id ? resizing.start : toMin(i.entry.start_time!),
       dur: resizing?.id === i.entry.id ? resizing.dur : durOf(i),
       lane: 0,
       lanes: 1,
@@ -127,8 +126,8 @@
     else store.plan(item.taskId, date, { startTime: time })
   }
 
-  // Time blocks: drag the label to move (a click opens the editor), drag the handle to resize.
-  function blockDrag(e: PointerEvent, id: string, start: number, end: number, mode: 'move' | 'resize') {
+  // Time blocks: drag the label to move (a click opens the editor), drag an edge to resize.
+  function blockDrag(e: PointerEvent, id: string, start: number, end: number, mode: 'move' | 'end' | 'start') {
     e.preventDefault()
     e.stopPropagation()
     const el = e.currentTarget as HTMLElement
@@ -136,12 +135,10 @@
     const y0 = e.clientY
     let moved = false
     const move = (ev: PointerEvent) => {
-      const delta = Math.round((ev.clientY - y0) / PX / SNAP) * SNAP
+      const delta = (ev.clientY - y0) / PX
       if (Math.abs(ev.clientY - y0) > 4) moved = true
-      if (mode === 'move') {
-        const s = Math.max(0, Math.min(1440 - (end - start), start + delta))
-        moving = { id, start: s, end: s + (end - start) }
-      } else moving = { id, start, end: Math.max(start + SNAP, Math.min(1440, end + delta)) }
+      const r = { start, end }
+      moving = { id, ...(mode === 'move' ? moveRange(r, delta) : mode === 'end' ? resizeEnd(r, delta) : resizeStart(r, delta)) }
     }
     const up = () => {
       el.removeEventListener('pointermove', move)
@@ -149,7 +146,7 @@
       el.removeEventListener('pointercancel', up)
       if (!moved && mode === 'move') editingBlock = id
       else if (moving && (moving.start !== start || moving.end !== end)) {
-        store.updateBlock(id, { start_time: hhmm(moving.start), end_time: hhmm(Math.min(moving.end, 1439)) })
+        store.updateBlock(id, { start_time: hhmm(moving.start), end_time: endTime(moving.end) })
         announce(`Block moved to ${hhmm(moving.start)}–${hhmm(moving.end)}`)
       }
       moving = null
@@ -159,28 +156,117 @@
     el.addEventListener('pointercancel', up)
   }
 
-  function startResize(e: PointerEvent, b: Block) {
+  /** Drag a task's bottom edge (its length) or top edge (its start; the end stays). */
+  function startResize(e: PointerEvent, b: Block, edge: 'end' | 'start' = 'end') {
     e.preventDefault()
     e.stopPropagation()
     const el = e.currentTarget as HTMLElement
     el.setPointerCapture(e.pointerId)
     const y0 = e.clientY
-    const base = b.dur
-    resizing = { id: b.entry.id, dur: base }
+    const r0 = { start: b.start, end: b.start + b.dur }
+    resizing = { id: b.entry.id, start: b.start, dur: b.dur }
     const move = (ev: PointerEvent) => {
-      const dur = Math.round((base + (ev.clientY - y0) / PX) / SNAP) * SNAP
-      resizing = { id: b.entry.id, dur: Math.max(SNAP, Math.min(24 * 60 - b.start, dur)) }
+      const delta = (ev.clientY - y0) / PX
+      const r = edge === 'end' ? resizeEnd(r0, delta) : resizeStart(r0, delta)
+      resizing = { id: b.entry.id, start: r.start, dur: r.end - r.start }
     }
     const up = () => {
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerup', up)
       el.removeEventListener('pointercancel', up)
-      if (resizing && resizing.dur !== base) store.updateEntry(b.entry.id, { duration_min: resizing.dur })
+      const r = resizing
       resizing = null
+      if (!r || (r.start === r0.start && r.dur === b.dur)) return
+      if (edge === 'end') store.updateEntry(b.entry.id, { duration_min: r.dur })
+      else store.updateEntry(b.entry.id, { start_time: hhmm(r.start), duration_min: r.dur })
+      announce(`${b.task.title}: ${hhmm(r.start)}–${hhmm(r.start + r.dur)}`)
     }
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
+  }
+
+  // Drawing on empty time (D-118): press and drag (mouse), or hold and drag (touch, so
+  // scrolling still works), then name it: a task or a time block for that range.
+  let drawing = $state<Range | null>(null)
+  let draft = $state<Range | null>(null)
+  let draftTitle = $state('')
+  let drawTouch = false
+  const minuteAtY = (y: number) => (y - grid.getBoundingClientRect().top) / PX
+  function drawDown(e: PointerEvent) {
+    if (e.button !== 0 || !e.isPrimary || dnd.item || resizing || moving) return
+    if ((e.target as HTMLElement).closest('.block, .event, .band-label, .band-resize, .checkback, .draft, button, input, a')) return
+    const a = minuteAtY(e.clientY)
+    const sx = e.clientX
+    const sy = e.clientY
+    const touch = e.pointerType !== 'mouse'
+    let started = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const begin = () => {
+      started = true
+      drawTouch = touch
+      draft = null
+      drawing = drawRange(a, a)
+      if (touch) navigator.vibrate?.(12)
+    }
+    const move = (ev: PointerEvent) => {
+      if (!started) {
+        const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy)
+        if (touch) {
+          if (dist > 8) cleanup() // the finger moved first: it's a scroll
+          return
+        }
+        if (dist < 6) return
+        begin()
+      }
+      drawing = drawRange(a, minuteAtY(ev.clientY))
+    }
+    const cleanup = () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cleanup)
+      drawing = null
+      drawTouch = false
+    }
+    const up = () => {
+      const r = drawing
+      cleanup()
+      if (started && r) {
+        draft = r
+        draftTitle = ''
+      }
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cleanup)
+    if (touch) timer = setTimeout(begin, 400)
+  }
+  // Once a touch draw has begun, the finger draws instead of scrolling.
+  $effect(() => {
+    const stop = (e: Event) => drawTouch && e.preventDefault()
+    grid.addEventListener('touchmove', stop, { passive: false })
+    grid.addEventListener('contextmenu', stop)
+    return () => {
+      grid.removeEventListener('touchmove', stop)
+      grid.removeEventListener('contextmenu', stop)
+    }
+  })
+  function addDraftTask(e: Event) {
+    e.preventDefault()
+    const title = draftTitle.trim()
+    if (!draft || !title) return
+    store.createTask({ title, day: date, startTime: hhmm(draft.start), durationMin: draft.end - draft.start })
+    announce(`Added “${title}” at ${hhmm(draft.start)}`)
+    draft = null
+  }
+  function addDraftBlock() {
+    if (!draft) return
+    store.createBlock(date, { title: draftTitle.trim() || 'Block', start_time: hhmm(draft.start), end_time: endTime(draft.end), energy: null })
+    draft = null
+  }
+  const focusNow = (node: HTMLElement) => {
+    node.focus()
   }
 
   function resizeKey(e: KeyboardEvent, b: Block) {
@@ -197,6 +283,8 @@
       class="grid"
       bind:this={grid}
       style:height="{24 * 60 * PX}px"
+      role="presentation"
+      onpointerdown={drawDown}
       use:droppable={{
         accepts: (it) => it.kind === 'task',
         over: (it, at) => (preview = { start: minutesAt(at.y, it), dur: it.kind === 'task' ? it.durationMin : 30 }),
@@ -222,6 +310,24 @@
               onkeydown={(e) => e.key === 'Enter' && (editingBlock = tb.id)}>
               {tb.title}{tb.energy ? ` · ${tb.energy}` : ''}
             </button>
+            {#if en - s >= 45}
+              <div
+                class="band-resize top"
+                data-nodrag
+                role="slider"
+                tabindex="0"
+                aria-label="Start of {tb.title}"
+                aria-valuenow={s}
+                aria-valuetext={hhmm(s)}
+                onpointerdown={(e) => blockDrag(e, tb.id, toMin(tb.start_time), toMin(tb.end_time), 'start')}
+                onkeydown={(e) => {
+                  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+                  e.preventDefault()
+                  const start = Math.max(0, Math.min(en - SNAP, s + (e.key === 'ArrowDown' ? SNAP : -SNAP)))
+                  store.updateBlock(tb.id, { start_time: hhmm(start) })
+                }}>
+              </div>
+            {/if}
             <div
               class="band-resize"
               data-nodrag
@@ -230,11 +336,11 @@
               aria-label="End of {tb.title}"
               aria-valuenow={en}
               aria-valuetext={hhmm(en)}
-              onpointerdown={(e) => blockDrag(e, tb.id, toMin(tb.start_time), toMin(tb.end_time), 'resize')}
+              onpointerdown={(e) => blockDrag(e, tb.id, toMin(tb.start_time), toMin(tb.end_time), 'end')}
               onkeydown={(e) => {
                 if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
                 e.preventDefault()
-                const end = Math.max(s + SNAP, Math.min(1439, en + (e.key === 'ArrowDown' ? SNAP : -SNAP)))
+                const end = Math.max(s + SNAP, Math.min(DAY - 1, en + (e.key === 'ArrowDown' ? SNAP : -SNAP)))
                 store.updateBlock(tb.id, { end_time: hhmm(end) })
               }}>
             </div>
@@ -245,6 +351,12 @@
         {#if preview}
           <div class="preview" style:top="{preview.start * PX}px" style:height="{Math.max(preview.dur, SNAP) * PX}px">
             {hhmm(preview.start)}–{hhmm(Math.min(preview.start + preview.dur, 1440))}
+          </div>
+        {/if}
+        {#if drawing ?? draft}
+          {@const r = (drawing ?? draft)!}
+          <div class="preview drawn" style:top="{r.start * PX}px" style:height="{(r.end - r.start) * PX}px">
+            {hhmm(r.start)}–{hhmm(r.end)} · {fmtMinutes(r.end - r.start)}
           </div>
         {/if}
         {#each eventBlocks as ev (ev.event.id)}
@@ -336,6 +448,24 @@
             {/if}
             <button data-nodrag class="edit" aria-label="Edit {b.task.title}" title="Edit" onclick={() => (ui.editing = b.task.id)}
               ><Icon name="edit" size={13} /></button>
+            {#if b.task.status === 'open' && b.dur >= 45}
+              <div
+                class="resize top"
+                data-nodrag
+                role="slider"
+                tabindex="0"
+                aria-label="Start of {b.task.title}"
+                aria-valuenow={b.start}
+                aria-valuetext={hhmm(b.start)}
+                onpointerdown={(e) => startResize(e, b, 'start')}
+                onkeydown={(e) => {
+                  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+                  e.preventDefault()
+                  const r = resizeStart({ start: b.start, end: b.start + b.dur }, e.key === 'ArrowDown' ? SNAP : -SNAP)
+                  store.updateEntry(b.entry.id, { start_time: hhmm(r.start), duration_min: r.end - r.start })
+                }}>
+              </div>
+            {/if}
             {#if b.task.status === 'open'}
               <div
                 class="resize"
@@ -347,13 +477,27 @@
                 aria-valuemin={SNAP}
                 aria-valuemax={1440}
                 aria-valuetext={fmtMinutes(b.dur)}
-                onpointerdown={(e) => startResize(e, b)}
+                onpointerdown={(e) => startResize(e, b, 'end')}
                 onkeydown={(e) => resizeKey(e, b)}>
               </div>
             {/if}
           </div>
         {/each}
       </div>
+      {#if draft}
+        {@const d = draft}
+        <form
+          class="draft card"
+          style:top="{d.end > DAY - 120 ? Math.max(0, d.start * PX - 96) : d.end * PX + 4}px"
+          onsubmit={addDraftTask}>
+          <input type="text" onkeydown={(e) => e.key === 'Escape' && (draft = null)} bind:value={draftTitle} maxlength="500" placeholder="What at {hhmm(d.start)}–{hhmm(d.end)}?" aria-label="Title" use:focusNow />
+          <div class="draft-acts">
+            <button class="btn small primary" type="submit" disabled={!draftTitle.trim()}>Add task</button>
+            <button class="btn small" type="button" onclick={addDraftBlock} title="A time block for this range, e.g. Deep work">Time block</button>
+            <button class="icon-btn" type="button" aria-label="Cancel" onclick={() => (draft = null)}><Icon name="x" size={14} /></button>
+          </div>
+        </form>
+      {/if}
       {#each markers as m (m.id)}
         <button class="checkback" style:top="{toMin(m.time) * PX}px" onclick={() => (ui.editing = m.id)} title="Check back on “{m.title}” at {m.time}">
           <span><Icon name="hourglass" size={10} /> {m.time} {m.title}</span>
@@ -638,6 +782,72 @@
   .block:hover .resize::after,
   .resize:focus-visible::after {
     opacity: 0.6;
+  }
+  .resize.top,
+  .band-resize.top {
+    top: 0;
+    bottom: auto;
+  }
+  /* The label sits at the top right. */
+  .band-resize.top {
+    right: auto;
+    left: 8px;
+  }
+  .resize.top::after,
+  .band-resize.top::after {
+    top: 2px;
+    bottom: auto;
+  }
+  .preview.drawn {
+    z-index: 4;
+  }
+  .draft {
+    position: absolute;
+    left: 52px;
+    right: 8px;
+    z-index: 6;
+    padding: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .draft-acts {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .draft-acts .icon-btn {
+    margin-left: auto;
+  }
+  /* Touch (D-118): finger-sized edge handles, always visible; no text selection on hold. */
+  @media (pointer: coarse) {
+    .grid {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .resize {
+      left: 50%;
+      right: auto;
+      width: 56px;
+      margin-left: -28px;
+      height: 18px;
+      z-index: 3;
+    }
+    .resize::after {
+      opacity: 0.6;
+      bottom: 3px;
+      width: 32px;
+      margin-left: -16px;
+    }
+    .resize.top::after {
+      top: 3px;
+    }
+    .band-resize {
+      height: 18px;
+      width: 56px;
+    }
   }
   .preview {
     position: absolute;

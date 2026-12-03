@@ -875,7 +875,7 @@ Owner request of 2026-12-02. Next version not planned yet.
 - [x] **14.4b Day streaks** (D-124): "planned the next day" and "all of a day's tasks done"
       (days with nothing planned don't count); rule in `domain` with tests; shown on Today
       and in the summary; help and CHANGELOG.
-- [ ] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
+- [x] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
       its length, move blocks, and draw a new block on empty time (iPad Safari and Chromium);
       menu alternatives stay (§6.12); tests for the time maths; help.
 - [ ] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it

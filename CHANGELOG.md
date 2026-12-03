@@ -22,6 +22,10 @@
   in a row everything you planned got done (days with nothing planned don't count). Today
   shows 🏆 *All done today!* once everything planned is done; the Summary page shows both
   streaks, your best ones and the last four weeks.
+- Timeline on tablets: blocks show grips on their edges that you can drag with a finger,
+  and the top edge moves the start (the end stays). Draw on empty time (on touch: hold,
+  then drag) to add a task at exactly that time, or a time block. iPads no longer select
+  text when you hold a task to drag it.
 - A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
 - Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
   use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).

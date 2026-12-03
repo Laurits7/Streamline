@@ -804,7 +804,9 @@ class Store {
 
   // ---- tasks ----------------------------------------------------------------
 
-  createTask(input: { title: string; project_id?: string | null; day?: string; owner_group_id?: string | null } & TaskPatch): string {
+  createTask(
+    input: { title: string; project_id?: string | null; day?: string; owner_group_id?: string | null; startTime?: string; durationMin?: number } & TaskPatch,
+  ): string {
     const id = ulid()
     const projectId = input.project_id ?? null
     const siblings = this.tasksIn(projectId)
@@ -872,8 +874,8 @@ class Store {
         date: input.day,
         task_id: id,
         position: keyBetween(day.at(-1)?.position, null),
-        start_time: null,
-        duration_min: null,
+        start_time: input.startTime ?? null,
+        duration_min: input.durationMin ?? null,
         created_at: ts,
         updated_at: ts,
         deleted_at: null,
@@ -888,9 +890,10 @@ class Store {
         if (entry) this.entries.set(entry.id, entry)
       },
       async () => {
-        const { day, ...rest } = input
+        const { day, startTime, durationMin, ...rest } = input
         const t = await api.post<Task>('/tasks', {
           ...rest,
+          ...(day && startTime ? { day_start_time: startTime, day_duration_min: durationMin ?? null } : {}),
           place_id: task.place_id,
           start_date: task.start_date,
           id,

@@ -9593,3 +9593,44 @@ async fn day_streaks_planned_ahead_and_all_done() {
     assert_eq!(chain, ["missed", "missed", "missed", "done"], "{v}");
     assert_eq!(v["planned_ahead"]["current"], 1);
 }
+
+#[tokio::test]
+async fn create_task_at_a_time_drawn_on_the_timeline() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let day = ymd(today_of(&t, &admin).await);
+    let (s, task, _) = t
+        .req(
+            "POST",
+            "/api/v1/tasks",
+            Some(&admin),
+            Some(json!({"title": "Drawn", "day": day, "day_start_time": "10:15", "day_duration_min": 45})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{task}");
+    let (_, sync, _) = t.req("GET", "/api/v1/sync", Some(&admin), None).await;
+    let e = sync["day_entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["task_id"] == task["id"])
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (e["start_time"].as_str(), e["duration_min"].as_i64()),
+        (Some("10:15"), Some(45))
+    );
+    for bad in [
+        json!({"day_start_time": "25:00"}),
+        json!({"day_duration_min": 0}),
+    ] {
+        let mut body = json!({"title": "Bad", "day": day});
+        body.as_object_mut()
+            .unwrap()
+            .extend(bad.as_object().unwrap().clone());
+        let (s, _, _) = t
+            .req("POST", "/api/v1/tasks", Some(&admin), Some(body))
+            .await;
+        assert_eq!(s, StatusCode::BAD_REQUEST);
+    }
+}

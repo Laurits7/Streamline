@@ -252,6 +252,13 @@ textarea {
 [data-draggable] {
   -webkit-touch-callout: none;
 }
+/* On touch, holding a row starts a drag: iPad Safari would select its text instead (D-118). */
+@media (pointer: coarse) {
+  [data-draggable] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
 .drag-ghost {
   box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);

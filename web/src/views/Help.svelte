@@ -153,8 +153,14 @@
     <ul>
       <li><strong>Within a list</strong>: reorder tasks or projects.</li>
       <li><strong>On a project, Inbox or Today</strong> in the sidebar (on a phone: the Today and Inbox tabs, or the rows on the Projects page): moves the task to that project, or plans it for today.</li>
-      <li><strong>On the timeline</strong>: gives the task a time (in 15-minute steps). Drag a block to move it, drag its bottom edge to make it longer or shorter, or drag it back into the Plan list to remove the time.</li>
+      <li><strong>On the timeline</strong>: gives the task a time (in 15-minute steps). Drag a block to move it, drag its bottom edge to make it longer or shorter, drag its top edge to start earlier or later (the end stays), or drag it back into the Plan list to remove the time. Time blocks work the same way: move them by their label, resize them by either edge.</li>
     </ul>
+    <p>
+      <strong>Add something at a time</strong>: on empty time in the timeline, press and drag down (on a tablet or phone:
+      hold for a moment first, then drag). Name it and choose <strong>Add task</strong> (planned at exactly that time) or
+      <strong>Time block</strong> (e.g. “Deep work”). On touch screens the edges of blocks show a grip you can drag
+      with a finger.
+    </p>
     <p class="muted">Everything you can drag can also be done from the task's details, for small screens and keyboards.</p>
   </section>
 

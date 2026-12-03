@@ -49,7 +49,8 @@ Everything below is in the app today. *Help* inside the app explains each one st
 - **Views**: lists, a board (columns by status, project, difficulty or type) or an
   urgent/important matrix; drag cards to change them. Each place remembers its view.
 - **Drag and drop** with mouse, touch (long-press) or keyboard: reorder, move to projects,
-  schedule on the timeline, resize and unschedule.
+  schedule on the timeline, resize either edge and unschedule; draw on empty time to add a task
+  or a time block there (works on tablets).
 - **Waiting for results**: park a task whose work is handed off (a training run, a reply) with
   a check-back time; it asks for nothing meanwhile, then reminds you.
 - **Ongoing tasks**: things you keep at over a period (reading a book): shown every day of their

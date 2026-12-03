@@ -185,6 +185,10 @@ pub struct CreateTask {
     day: Option<String>,
     /// Client-chosen id for that day entry.
     day_entry_id: Option<String>,
+    /// A time for it on that day (`HH:MM`), e.g. drawn on the timeline (D-118).
+    day_start_time: Option<String>,
+    /// How long it's planned for on that day (minutes).
+    day_duration_min: Option<i32>,
     /// Share a task without a project with a group (tasks in a project follow the project).
     owner_group_id: Option<String>,
     /// For a shared task: the member who does it (D-116).
@@ -217,6 +221,12 @@ pub async fn create(
     }
     if let Some(d) = &c.start_date {
         parse_date(d)?;
+    }
+    if let Some(t) = &c.day_start_time {
+        crate::util::check_hhmm(t)?;
+    }
+    if c.day_duration_min.is_some_and(|m| !(1..=1440).contains(&m)) {
+        return Err(bad("day_duration_min must be 1-1440"));
     }
     if let Some(p) = &c.position {
         check_position(p)?;
@@ -355,8 +365,8 @@ pub async fn create(
             date: day,
             task_id: t.id.clone(),
             position: key_after(last.as_deref()),
-            start_time: None,
-            duration_min: None,
+            start_time: c.day_start_time,
+            duration_min: c.day_duration_min,
             created_at: ts.clone(),
             updated_at: ts,
             deleted_at: None,
