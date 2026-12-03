@@ -1,20 +1,66 @@
 // Tiny history-API router. Routes are matched in App.svelte.
+import { afterPush, canBack, canForward, type HistoryPos } from './history'
+
+const MAX_KEY = 'streamline.historyMax'
+
+function readMax(): number {
+  try {
+    return Number(sessionStorage.getItem(MAX_KEY)) || 0
+  } catch {
+    return 0
+  }
+}
 
 class Router {
   path = $state(location.pathname)
+  /** Where we are in this tab's history, for the back and forward buttons (14.1). */
+  pos = $state<HistoryPos>({ idx: 0, max: 0 })
+  canBack = $derived(canBack(this.pos))
+  canForward = $derived(canForward(this.pos))
+
+  constructor() {
+    const idx = typeof history.state?.idx === 'number' ? history.state.idx : 0
+    if (typeof history.state?.idx !== 'number') history.replaceState({ ...history.state, idx }, '')
+    this.setPos({ idx, max: Math.max(idx, readMax()) })
+  }
+
+  setPos(pos: HistoryPos) {
+    this.pos = pos
+    try {
+      sessionStorage.setItem(MAX_KEY, String(pos.max))
+    } catch {
+      /* private mode: the forward button just forgets after a reload */
+    }
+  }
 
   go(path: string, replace = false) {
     if (path === this.path) return
-    if (replace) history.replaceState({}, '', path)
-    else history.pushState({}, '', path)
+    if (replace) history.replaceState({ idx: this.pos.idx }, '', path)
+    else {
+      const pos = afterPush(this.pos)
+      history.pushState({ idx: pos.idx }, '', path)
+      this.setPos(pos)
+    }
     this.path = path
     window.scrollTo(0, 0)
+  }
+
+  back() {
+    if (this.canBack) history.back()
+  }
+
+  forward() {
+    if (this.canForward) history.forward()
   }
 }
 
 export const router = new Router()
 
-window.addEventListener('popstate', () => (router.path = location.pathname))
+window.addEventListener('popstate', (e) => {
+  router.path = location.pathname
+  const idx = typeof e.state?.idx === 'number' ? e.state.idx : 0
+  router.setPos({ idx, max: Math.max(idx, router.pos.max) })
+})
 
 // Intercept same-origin <a href="/..."> clicks so navigation stays client-side.
 document.addEventListener('click', (e) => {

@@ -845,6 +845,42 @@ Owner request of 2026-10-30. Next version not planned yet.
 
 ---
 
+### Phase 14: Navigation, phone and tablet, chores and streaks, Fedora and Android (D-118..D-123)
+
+Owner request of 2026-12-02. Next version not planned yet.
+
+- [~] **14.1 Phone fixes, back/forward, pencil** (D-118): inputs no longer make the phone zoom in
+      and stay zoomed (16 px text in fields on touch screens); tasks can be edited on a phone;
+      back and forward buttons in the top bar (browser history; disabled at either end); a
+      pencil button on task rows and timeline items that opens the task; help and CHANGELOG.
+      *Done 2026-12-03:* 16 px field text on touch screens; back/forward arrows at the top of
+      every page (position kept in `history.state`, `lib/history.ts`, tested); pencil on task
+      rows, timeline items and Agenda rows; help, features page and CHANGELOG. *Left:* the
+      "can't edit on a phone" report couldn't be reproduced in Chromium's iPhone emulation
+      (tapping opens the task in Inbox, Today, the timeline, Agenda and Week); waiting for
+      the owner's steps and a check on a real iPhone after the zoom fix.
+- [ ] **14.2 Task and project pages, hover card** (D-119): `/task/<id>` page with everything the
+      sheet has; the project page gets the project sheet's settings; every opener goes to the
+      page; hover card (desktop) and long-press card (touch) with the main facts; tests; help
+      and CHANGELOG.
+- [ ] **14.3 Streak tracker** (D-123): current and best streak per routine (`domain`, tested),
+      flame count on rows and Today, chain calendar on the routine; chores lose Skip (client
+      and server); help and CHANGELOG.
+- [ ] **14.4 Chores catalog** (D-122): `task_templates.chore` (migration), personal or group
+      owner, optional repeat backed by a routine; quick-add shows chores with label and
+      personal/group marker; `/chores` tab (Group, Personal, All; Add now, Schedule…); tests;
+      help and CHANGELOG.
+- [ ] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
+      its length, move blocks, and draw a new block on empty time (iPad Safari and Chromium);
+      menu alternatives stay (§6.12); tests for the time maths; help.
+- [ ] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it
+      in a clean Fedora container; docs.
+- [ ] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
+      notifications; APK built in CI and attached to the release; docs.
+- [ ] **14.8 Phase gate** (Part D).
+
+---
+
 ## Part C. Open questions with proposed defaults
 
 > **Status: all defaults below accepted by the owner on 2026-10-05** (recorded as D-1…D-23

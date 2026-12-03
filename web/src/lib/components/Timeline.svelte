@@ -332,6 +332,8 @@
                   else openPop(b.task.id, (e.currentTarget as HTMLElement).closest('.block') as HTMLElement, true)
                 }}><Icon name="checklist" size={11} />{n}/{b.task.checklist.length}</button>
             {/if}
+            <button data-nodrag class="edit" aria-label="Edit {b.task.title}" title="Edit" onclick={() => (ui.editing = b.task.id)}
+              ><Icon name="edit" size={13} /></button>
             {#if b.task.status === 'open'}
               <div
                 class="resize"
@@ -568,6 +570,19 @@
     color: var(--muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  .edit {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 22px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .edit:hover {
+    background: var(--surface);
+    color: var(--text);
   }
   .steps {
     flex: none;

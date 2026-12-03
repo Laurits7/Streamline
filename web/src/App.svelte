@@ -324,6 +324,12 @@
     </aside>
 
     <main class="content" class:wide={isDayRoute}>
+      <div class="histnav">
+        <button class="icon-btn" disabled={!router.canBack} onclick={() => router.back()} aria-label="Back" title="Back (Alt+←)"
+          ><Icon name="back" size={18} /></button>
+        <button class="icon-btn" disabled={!router.canForward} onclick={() => router.forward()} aria-label="Forward" title="Forward (Alt+→)"
+          ><Icon name="forward" size={18} /></button>
+      </div>
       {#if connection.offline && desktop}
         <div class="offline" role="status">
           You're offline. Changes are kept on this computer and sync when the server is back{connection.pending ? ` (${connection.pending} waiting)` : ''}.
@@ -547,6 +553,20 @@
       max-width: calc(var(--content-w) + 2 * var(--gutter));
       padding: 32px var(--gutter) 56px;
     }
+  }
+  .histnav {
+    display: flex;
+    gap: 2px;
+    margin: -12px 0 4px -8px;
+  }
+  .histnav .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .histnav .icon-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: none;
   }
   .brand {
     display: flex;

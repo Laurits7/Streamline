@@ -102,6 +102,7 @@
               onclick={() => store.toggleDone(r.taskId)}
               label="Complete {r.title}" />
             <button class="what" onclick={() => (ui.editing = r.taskId)}>{r.title}</button>
+            <button class="icon-btn edit" aria-label="Edit {r.title}" title="Edit" onclick={() => (ui.editing = r.taskId)}><Icon name="edit" size={15} /></button>
           </div>
           {@const steps = store.tasks.get(r.taskId)?.checklist ?? []}
           {#if steps.length}
@@ -221,6 +222,12 @@
     border-radius: 50%;
     background: var(--cal);
     margin: 0 4px;
+  }
+  .edit {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    color: var(--faint);
   }
   .what {
     flex: 1;

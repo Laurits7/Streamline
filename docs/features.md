@@ -115,6 +115,7 @@ More in [Integrations](guides/integrations.md).
 ## Everywhere
 
 - **Live sync**: changes appear instantly on all your devices.
+- **Back and forward** arrows at the top of every page, also in the installed phone app.
 - **Installable app with notifications** (over HTTPS): add it to your phone's home screen and
   get reminders even when it's closed; read your day offline.
 - **Linux desktop app** that keeps working offline, or runs on one computer without a server.

@@ -157,6 +157,9 @@
       {#if task.notes.trim()}<span title="Has notes">¶</span>{/if}
     </span>
   </button>
+  <button data-nodrag class="icon-btn edit" aria-label="Edit {task.title}" title="Edit" onclick={() => (ui.editing = task.id)}>
+    <Icon name="edit" size={16} />
+  </button>
   {#if planButton && task.status === 'open' && !task.blocked && !store.inIdea(task)}
     <button
       data-nodrag
@@ -172,6 +175,12 @@
 </div>
 
 <style>
+  .edit {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    color: var(--faint);
+  }
   .row {
     display: flex;
     align-items: center;

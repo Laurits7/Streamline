@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Back and forward arrows at the top of every page, so the installed phone app (which has
+  no browser buttons) can go back too.
+- A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
+- Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
+  use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).
+
 ## 1.6.0 (2026-11-14)
 
 - Household multi-step chores: a multi-step chore belongs to its project's owner, so one

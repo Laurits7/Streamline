@@ -57,7 +57,7 @@
     store.focus('stop')
     toast(`“${task.title}” moved to tomorrow`)
   }
-  const leave = () => (history.length > 1 ? history.back() : router.go('/'))
+  const leave = () => (router.canBack ? router.back() : router.go('/'))
 </script>
 
 <div class="focus" class:brk={t.phase !== 'work' && t.phase !== 'idle'}>
