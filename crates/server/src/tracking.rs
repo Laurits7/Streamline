@@ -457,3 +457,137 @@ pub async fn remind_all(state: &AppState) -> anyhow::Result<()> {
     }
     Ok(())
 }
+
+/// How far back day streaks look for the best one.
+pub const DAY_STREAK_DAYS: i64 = 365;
+
+/// One day streak (D-124): current and best run, and the last four weeks.
+#[derive(Debug, Serialize, TS, utoipa::ToSchema)]
+#[ts(export)]
+pub struct DayStreak {
+    pub current: u32,
+    pub best: u32,
+    /// The last 28 days, oldest first: `done` (counts), `missed`, `none` (nothing to count)
+    /// or `open` (today, not decided yet). Days before you started aren't listed.
+    pub chain: Vec<crate::routines::ChainDay>,
+}
+
+/// Day streaks (D-124): days whose next day was planned before it began, and days
+/// whose planned tasks were all done.
+#[derive(Debug, Serialize, TS, utoipa::ToSchema)]
+#[ts(export)]
+pub struct DayStreaks {
+    pub planned_ahead: DayStreak,
+    pub all_done: DayStreak,
+}
+
+pub async fn day_streaks(state: &AppState, user: &User) -> anyhow::Result<DayStreaks> {
+    use std::collections::HashMap;
+    use streamline_domain::daystreaks::{DayMark, all_done_mark, planned_ahead_mark, streaks};
+
+    let mut conn = state.db.read.acquire().await?;
+    let today = today_for(user);
+    let tz = parse_tz(&user.timezone).unwrap_or(chrono_tz::UTC);
+    let day_end = parse_hhmm(&user.day_end).unwrap_or(NaiveTime::MIN);
+    let earliest = today - chrono::Duration::days(DAY_STREAK_DAYS - 1);
+    let fmt = |d: NaiveDate| d.format("%Y-%m-%d").to_string();
+    // Start where your history starts: the first planned day or plan.
+    let first: Option<String> = sqlx::query_scalar(
+        "SELECT MIN(d) FROM (SELECT MIN(date) AS d FROM day_entries WHERE user_id = ?1 AND deleted_at IS NULL
+                         UNION ALL SELECT MIN(date) FROM day_plans WHERE user_id = ?1 AND deleted_at IS NULL)",
+    )
+    .bind(&user.id)
+    .fetch_one(&mut *conn)
+    .await?;
+    let start = first
+        .and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok())
+        .map_or(today, |d| d.max(earliest).min(today));
+
+    // Planned tasks per day by outcome (ongoing ones show every day and don't count).
+    let rows: Vec<(String, String)> = sqlx::query_as(
+        "SELECT e.date, t.status FROM day_entries e JOIN tasks t ON t.id = e.task_id
+         WHERE e.user_id = ?1 AND e.date >= ?2 AND e.date <= ?3 AND e.deleted_at IS NULL
+           AND t.deleted_at IS NULL AND t.ongoing = 0",
+    )
+    .bind(&user.id)
+    .bind(fmt(start))
+    .bind(fmt(today))
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut tally: HashMap<String, (u32, u32)> = HashMap::new();
+    for (date, status) in rows {
+        let e = tally.entry(date).or_default();
+        match status.as_str() {
+            "done" => e.0 += 1,
+            "missed" | "open" => e.1 += 1,
+            _ => {}
+        }
+    }
+    // Tasks that moved on unfinished failed the day they left.
+    let carried: Vec<(String, u32)> = sqlx::query_as(
+        "SELECT json_extract(ev.data, '$.from') AS d, COUNT(DISTINCT ev.task_id) FROM task_events ev
+         JOIN tasks t ON t.id = ev.task_id
+         WHERE ev.kind = 'carried' AND json_extract(ev.data, '$.from') >= ?1
+           AND (t.owner_user_id = ?2 OR EXISTS (SELECT 1 FROM day_entries e WHERE e.task_id = t.id AND e.user_id = ?2))
+         GROUP BY d",
+    )
+    .bind(fmt(start))
+    .bind(&user.id)
+    .fetch_all(&mut *conn)
+    .await?;
+    for (date, n) in carried {
+        tally.entry(date).or_default().1 += n;
+    }
+    let plans: HashMap<String, chrono::DateTime<chrono::Utc>> = sqlx::query_as::<_, (String, String)>(
+        "SELECT date, planned_at FROM day_plans
+         WHERE user_id = ?1 AND status = 'planned' AND planned_at IS NOT NULL AND deleted_at IS NULL AND date > ?2",
+    )
+    .bind(&user.id)
+    .bind(fmt(start))
+    .fetch_all(&mut *conn)
+    .await?
+    .into_iter()
+    .filter_map(|(d, at)| {
+        let at = chrono::DateTime::parse_from_rfc3339(&at).ok()?;
+        Some((d, at.with_timezone(&chrono::Utc)))
+    })
+    .collect();
+
+    let mut ahead: Vec<(NaiveDate, DayMark)> = vec![];
+    let mut done: Vec<(NaiveDate, DayMark)> = vec![];
+    let mut day = start;
+    while day <= today {
+        let is_today = day == today;
+        let next = day + chrono::Duration::days(1);
+        let (next_start, _) = day_bounds(next, tz, day_end);
+        ahead.push((
+            day,
+            planned_ahead_mark(plans.get(&fmt(next)).copied(), next_start, is_today),
+        ));
+        let (d, f) = tally.get(&fmt(day)).copied().unwrap_or_default();
+        done.push((day, all_done_mark(d, f, is_today)));
+        day = next;
+    }
+    let build = |marks: &[(NaiveDate, DayMark)]| {
+        let only: Vec<DayMark> = marks.iter().map(|(_, m)| *m).collect();
+        let (current, best) = streaks(&only);
+        let skip = marks
+            .len()
+            .saturating_sub(crate::routines::CHAIN_DAYS as usize);
+        DayStreak {
+            current,
+            best,
+            chain: marks[skip..]
+                .iter()
+                .map(|(d, m)| crate::routines::ChainDay {
+                    date: fmt(*d),
+                    outcome: m.as_str().into(),
+                })
+                .collect(),
+        }
+    };
+    Ok(DayStreaks {
+        planned_ahead: build(&ahead),
+        all_done: build(&done),
+    })
+}

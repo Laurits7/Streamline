@@ -9505,3 +9505,91 @@ async fn chores_are_default_tasks_with_a_routine() {
         .await;
     assert_eq!(plain["chore"], false);
 }
+
+#[tokio::test]
+async fn day_streaks_planned_ahead_and_all_done() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let today = today_of(&t, &admin).await;
+    let day = |n: i64| ymd(today - chrono::Duration::days(n));
+    let streaks = || async {
+        t.req("GET", "/api/v1/day-streaks", Some(&admin), None)
+            .await
+            .1
+    };
+
+    // Nothing yet: no history, no streaks.
+    let v = streaks().await;
+    assert_eq!(v["all_done"]["current"], 0);
+    assert_eq!(v["planned_ahead"]["current"], 0);
+
+    // Three days ago: one left undone. Two days ago: nothing planned. Yesterday: all done.
+    let add = |title: &str, d: String, done: bool| {
+        let (t, admin) = (&t, admin.clone());
+        let title = title.to_string();
+        async move {
+            let (s, task, _) = t
+                .req(
+                    "POST",
+                    "/api/v1/tasks",
+                    Some(&admin),
+                    Some(json!({"title": title, "day": d})),
+                )
+                .await;
+            assert_eq!(s, StatusCode::OK, "{task}");
+            if done {
+                let id = task["id"].as_str().unwrap();
+                t.req(
+                    "PATCH",
+                    &format!("/api/v1/tasks/{id}"),
+                    Some(&admin),
+                    Some(json!({"status": "done"})),
+                )
+                .await;
+            }
+        }
+    };
+    add("Left undone", day(3), false).await;
+    add("Done 1", day(3), true).await;
+    add("Done 2", day(1), true).await;
+    add("Done 3", day(1), true).await;
+    let v = streaks().await;
+    let chain: Vec<&str> = v["all_done"]["chain"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["outcome"].as_str().unwrap())
+        .collect();
+    // The undone task is still open on its day (or carried on): it failed that day.
+    assert_eq!(chain, ["missed", "none", "done", "open"], "{v}");
+    assert_eq!(v["all_done"]["current"], 1);
+    assert_eq!(v["all_done"]["best"], 1);
+    assert_eq!(v["all_done"]["chain"][0]["date"], day(3));
+    // Today counts once everything planned for it is done.
+    add("Today's", day(0), true).await;
+    let v = streaks().await;
+    assert_eq!(v["all_done"]["current"], 2);
+
+    // Planning tomorrow now is ahead of time; planning yesterday now is too late.
+    let tomorrow = ymd(today + chrono::Duration::days(1));
+    for d in [tomorrow, day(1)] {
+        let (s, _, _) = t
+            .req(
+                "PUT",
+                &format!("/api/v1/days/{d}/plan"),
+                Some(&admin),
+                Some(json!({"status": "planned"})),
+            )
+            .await;
+        assert_eq!(s, StatusCode::OK);
+    }
+    let v = streaks().await;
+    let chain: Vec<&str> = v["planned_ahead"]["chain"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["outcome"].as_str().unwrap())
+        .collect();
+    assert_eq!(chain, ["missed", "missed", "missed", "done"], "{v}");
+    assert_eq!(v["planned_ahead"]["current"], 1);
+}

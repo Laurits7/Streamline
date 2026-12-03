@@ -519,7 +519,8 @@ pub const CHAIN_DAYS: i64 = 28;
 pub struct ChainDay {
     /// `YYYY-MM-DD`
     pub date: String,
-    /// `done`, `missed`, `skipped` or `open` (today or not decided yet).
+    /// `done`, `missed`, `skipped`, `open` (today or not decided yet), or for day streaks
+    /// `none` (nothing to count).
     pub outcome: String,
 }
 

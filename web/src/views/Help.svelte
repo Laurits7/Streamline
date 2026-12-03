@@ -192,6 +192,14 @@
       marked <em>won't do</em>: it stays until it's done. For things you <em>don't</em> do, like “No sweets today”, add a
       <a href="/goals">habit</a>: it has a streak too.
     </p>
+    <p>
+      <strong>Day streaks.</strong> Two more streaks are about whole days. <em>Planned the next day</em>: a day counts when
+      you planned the next one before it began (planning in the morning is too late for this one).
+      <em>Everything done</em>: a day counts when every task planned for it was done; a day with nothing planned doesn't
+      count either way, and skipped tasks don't spoil it. Today shows <strong>🏆 All done today!</strong> once everything
+      planned is done, and 🔥 badges once a run reaches 2 days. The <a href="/summary">Summary</a> page shows both streaks,
+      your best ones and the last four weeks.
+    </p>
   </section>
 
   <section id="chores">

@@ -6,6 +6,7 @@ export type ChainDay = {
  */
 date: string, 
 /**
- * `done`, `missed`, `skipped` or `open` (today or not decided yet).
+ * `done`, `missed`, `skipped`, `open` (today or not decided yet), or for day streaks
+ * `none` (nothing to count).
  */
 outcome: string, };

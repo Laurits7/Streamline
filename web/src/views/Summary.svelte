@@ -5,6 +5,7 @@
   import type { DayGlance } from '../lib/api/types/DayGlance'
   import type { DaySummary } from '../lib/api/types/DaySummary'
   import Icon from '../lib/components/Icon.svelte'
+  import DayStreaks from '../lib/components/DayStreaks.svelte'
   import Reflection from '../lib/components/Reflection.svelte'
   import HealthPicker from '../lib/components/HealthPicker.svelte'
   import { healthLabel, isAiling } from '../lib/health'
@@ -97,6 +98,10 @@
         <div><strong>{summary?.completion_rate == null ? '–' : `${Math.round(summary.completion_rate * 100)}%`}</strong><span>completion</span></div>
         <div><strong>{summary?.completed_total ?? '–'}</strong><span>completed in all</span></div>
         <div><strong>{summary ? fmtMinutes(summary.focus_min) : '–'}</strong><span>focus</span></div>
+      </section>
+      <section class="card">
+        <h2>Day streaks</h2>
+        <DayStreaks />
       </section>
       <section class="card">
         <h2>Tasks</h2>

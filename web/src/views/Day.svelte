@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dayStreaks } from '../lib/dayStreaks.svelte'
   // The landing view: what to expect today (or any other day).
   import type { DayEntry } from '../lib/api/types/DayEntry'
   import type { Task } from '../lib/api/types/Task'
@@ -97,6 +98,15 @@
   )
   const planned = $derived(store.isPlanned(date))
   const doneCount = $derived(closed.filter((i) => i.task.status === 'done').length)
+  // Day streaks (D-124): everything planned done today (ongoing, skipped and won't-do
+  // tasks don't count), and the runs so far.
+  const allDone = $derived.by(() => {
+    const counted = items.filter((i) => !i.task.ongoing)
+    return counted.some((i) => i.task.status === 'done') && !counted.some((i) => i.task.status === 'open' || i.task.status === 'missed')
+  })
+  dayStreaks.use()
+  const doneRun = $derived(dayStreaks.value?.all_done.current ?? 0)
+  const aheadRun = $derived(dayStreaks.value?.planned_ahead.current ?? 0)
   const minutesLeft = $derived(open.reduce((s, i) => s + (i.entry.duration_min ?? i.task.estimate_min ?? 0), 0))
 
   // Current time, refreshed every 30 s.
@@ -257,6 +267,13 @@
       <div class="progress" aria-label="{doneCount} of {items.length} done">
         <div class="bar"><div style:width="{(doneCount / items.length) * 100}%"></div></div>
         <span class="muted">{doneCount}/{items.length} done{minutesLeft ? ` · ${fmtMinutes(minutesLeft)} left` : ''}{date >= store.today ? ` · ${fmtMinutes(free)} free` : ''}</span>
+      </div>
+    {/if}
+    {#if isToday && (allDone || aheadRun > 1 || doneRun > 1)}
+      <div class="day-badges">
+        {#if allDone}<span class="badge win" title="Every task planned for today is done">🏆 All done today!</span>{/if}
+        {#if doneRun > 1}<a class="badge" href="/summary" title="Days in a row with everything planned done">🔥 {doneRun} days all done</a>{/if}
+        {#if aheadRun > 1}<a class="badge" href="/summary" title="Days in a row the next day was planned ahead">🗓️ {aheadRun} days planned ahead</a>{/if}
       </div>
     {/if}
 
@@ -521,6 +538,26 @@
     display: flex;
     align-items: center;
     gap: 4px;
+  }
+  .day-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .badge.win {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+    font-weight: 600;
   }
   .progress {
     display: flex;

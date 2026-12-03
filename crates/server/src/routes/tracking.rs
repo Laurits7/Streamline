@@ -229,6 +229,14 @@ pub async fn summary(
     Ok(Json(tracking::summary(&state, &user.user, day).await?))
 }
 
+#[utoipa::path(get, path = "/day-streaks", tag = "tracking", summary = "Day streaks: days the next day was planned ahead, and days everything planned was done", responses((status = 200, body = crate::tracking::DayStreaks), (status = 401, description = "Not signed in", body = crate::error::Problem)))]
+pub async fn day_streaks(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> ApiResult<Json<crate::tracking::DayStreaks>> {
+    Ok(Json(tracking::day_streaks(&state, &user.user).await?))
+}
+
 #[derive(Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct RangeQuery {

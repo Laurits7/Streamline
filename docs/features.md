@@ -65,6 +65,8 @@ Everything below is in the app today. *Help* inside the app explains each one st
   occurrence is a normal task; skip or edit one, or change the routine from a date on with
   history kept; streaks per routine (🔥 on its task, best streak and a four-week chain of
   days). Chores carry on until done and can't be skipped.
+- **Day streaks**: days in a row you planned the next day ahead, and days in a row everything
+  planned got done (🏆 on Today when it is); best streaks and four-week chains on the Summary.
 - **Prerequisites and multi-step chores**: tasks can wait for other tasks (plus an extra wait,
   e.g. while the washing machine runs); chores like laundry (wash → dry → fold) with variants
   per load; only the current step shows as ready.

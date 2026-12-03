@@ -18,6 +18,10 @@
   Group, Personal and All views. Add one now, schedule it for a day, or let it repeat
   (a routine that carries on until done). "Add a task…" suggests chores with a *chore* tag
   and who they're for. A household's chore becomes a shared task anyone in it can do.
+- Day streaks: how many days in a row you planned the next day ahead, and how many days
+  in a row everything you planned got done (days with nothing planned don't count). Today
+  shows 🏆 *All done today!* once everything planned is done; the Summary page shows both
+  streaks, your best ones and the last four weeks.
 - A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
 - Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
   use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).
