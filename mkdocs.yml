@@ -67,6 +67,7 @@ nav:
       - HTTPS, phone app and notifications: getting-started/https.md
       - Backups and updates: getting-started/backups-and-updates.md
       - Desktop app (Linux): getting-started/desktop.md
+      - Android app: getting-started/android.md
   - Guides:
       - Sharing with other servers: guides/sharing.md
       - Calendar, GitHub and other integrations: guides/integrations.md

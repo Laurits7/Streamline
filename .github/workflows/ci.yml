@@ -52,7 +52,8 @@ jobs:
           test "$initial" -lt 153600
           test "$total" -lt 307200
 
-  # The Linux desktop app (D-78): its own Cargo workspace, with WebKitGTK.
+  # The Linux desktop app (D-78) and the Android app (D-120): their own Cargo workspaces,
+  # with WebKitGTK.
   desktop:
     runs-on: ubuntu-24.04
     steps:
@@ -66,7 +67,9 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: crates/desktop
+          workspaces: |
+            crates/desktop
+            crates/android
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -77,6 +80,10 @@ jobs:
       - run: cargo clippy --locked --all-targets --manifest-path crates/desktop/Cargo.toml -- -D warnings
       - run: cargo test --locked --manifest-path crates/desktop/Cargo.toml
       - run: desktop-file-validate packaging/linux/streamline-desktop.desktop
+      # The Android app (D-120) checked on the desktop target; the APK is built at release.
+      - run: cargo fmt --check --manifest-path crates/android/Cargo.toml
+      - run: cargo clippy --locked --all-targets --manifest-path crates/android/Cargo.toml -- -D warnings
+      - run: cargo test --locked --manifest-path crates/android/Cargo.toml
 
   # Multi-arch image (amd64 + arm64 via QEMU). Pull requests only build it, which
   # verifies the arm64 build; main and version tags also publish it to GHCR.

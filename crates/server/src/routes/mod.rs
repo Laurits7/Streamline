@@ -56,7 +56,7 @@ use crate::AppState;
         forges::list, forges::test, forges::create, forges::patch, forges::sync_now, forges::delete,
         occasions::calendar, occasions::search, occasions::load, occasions::create_person, occasions::patch_person, occasions::delete_person, occasions::put_template,
         blocks::create_template, blocks::patch_template, blocks::delete_template, blocks::create_week, blocks::patch_week, blocks::delete_week, blocks::apply_template, blocks::create_block, blocks::patch_block, blocks::delete_block, blocks::suggest,
-        tracking::put_record, tracking::put_health, tracking::delete_health, tracking::summary, tracking::glance, tracking::create_metric, tracking::patch_metric, tracking::delete_metric, tracking::create_entry, tracking::patch_entry, tracking::delete_entry, tracking::metric_csv, tracking::import_csv, tracking::export,
+        tracking::put_record, tracking::put_health, tracking::delete_health, tracking::summary, tracking::day_streaks, tracking::glance, tracking::create_metric, tracking::patch_metric, tracking::delete_metric, tracking::create_entry, tracking::patch_entry, tracking::delete_entry, tracking::metric_csv, tracking::import_csv, tracking::export,
         goals::create, goals::patch, goals::delete, goals::put_check, goals::delete_check, goals::all_progress, goals::review, goals::reviews,
         push::key, push::subscribe, push::unsubscribe, push::test,
         backups::list, backups::create, backups::download,
@@ -271,6 +271,7 @@ pub fn router(state: AppState) -> Router {
             axum::routing::put(tracking::put_health).delete(tracking::delete_health),
         )
         .route("/days/{date}/summary", get(tracking::summary))
+        .route("/day-streaks", get(tracking::day_streaks))
         .route("/summaries", get(tracking::glance))
         .route("/metrics", post(tracking::create_metric))
         .route(

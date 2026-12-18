@@ -1,7 +1,6 @@
 <script lang="ts">
   // All routines with their schedule, streak and next date (SPEC §6.3).
-  import { api } from '../lib/api/client'
-  import type { SeriesStats } from '../lib/api/types/SeriesStats'
+  import { isChore, routineStats } from '../lib/routineStats.svelte'
   import Icon from '../lib/components/Icon.svelte'
   import { dayLabel } from '../lib/dates'
   import { describeSeries } from '../lib/rrule'
@@ -29,8 +28,6 @@
     { title: 'On a schedule', items: items.filter((s) => s.mode === 'repeat') },
   ]
 
-  // Streaks and progress are computed by the server; refresh when tasks change.
-  let stats = $state<Record<string, SeriesStats>>({})
 
   // A ready-made example (SPEC §6.3b): laundry with variants per kind of load.
   function addLaundry() {
@@ -53,22 +50,8 @@
       ],
     })
   }
-  let timer: ReturnType<typeof setTimeout> | undefined
-  $effect(() => {
-    // Re-run when any task changes (completions move streaks).
-    void store.tasks.size
-    for (const t of store.tasks.values()) void t.status
-    clearTimeout(timer)
-    timer = setTimeout(async () => {
-      try {
-        const list = await api.get<SeriesStats[]>('/series/stats')
-        stats = Object.fromEntries(list.map((s) => [s.series_id, s]))
-      } catch {
-        /* offline */
-      }
-    }, 300)
-    return () => clearTimeout(timer)
-  })
+  routineStats.use()
+  const stats = $derived(routineStats.byId)
 </script>
 
 <header class="head">
@@ -108,7 +91,7 @@
             {#if s.mode !== 'flexible' && st && st.week_total > 1}· {st.week_done} of {st.week_total} this week{/if}
           </span>
         </span>
-        {#if st?.streak}<span class="streak" title="Streak">🔥 {st.streak}</span>{/if}
+        {#if st?.streak && !isChore(s)}<span class="streak" title="{st.streak} in a row · best {st.best_streak}">🔥 {st.streak}</span>{/if}
       </button>
     {/each}
   </div>

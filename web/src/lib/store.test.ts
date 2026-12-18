@@ -532,7 +532,7 @@ describe('default tasks (D-71)', () => {
   const tpl = (id: string, title: string, extra = {}) => ({
     id, owner_user_id: 'U1', owner_group_id: null, title, notes: '', checklist: [{ id: 'x', text: 'Sort', done: false }],
     estimate_min: 20, difficulty: null, importance: null, urgency: null, task_type_id: null, project_id: null, place_id: null,
-    created_at: TS, updated_at: TS, deleted_at: null, rev: 1, kinds: [], ...extra,
+    created_at: TS, updated_at: TS, deleted_at: null, rev: 1, kinds: [], chore: false, series_id: null, ...extra,
   })
 
   it('suggests matches and creates tasks with a fresh checklist', async () => {
@@ -556,6 +556,22 @@ describe('default tasks (D-71)', () => {
     expect(ids.map((id) => store.tasks.get(id)!.title)).toEqual(['Laundry: Linen', 'Laundry: Colours'])
     expect(store.tasks.get(ids[0])!.checklist.map((i) => i.text)).toEqual(['Sort'])
     expect(ids.every((id) => store.entryForTask(id)?.date === '2026-10-06')).toBe(true)
+  })
+
+  it("makes a group's chore the group's task, and other defaults yours (D-122)", async () => {
+    await load({
+      task_templates: [
+        tpl('D1', 'Wash dishes', { chore: true, owner_group_id: 'G1', owner_user_id: null }),
+        tpl('D2', 'Shared recipe', { owner_group_id: 'G1', owner_user_id: null }),
+      ],
+    })
+    mockApi((_m, _p, body) => task((body as { id: string }).id, body as Partial<Task>))
+    const [a] = store.createFromDefault('D1', { day: '2026-10-06' })
+    const [b] = store.createFromDefault('D2', {})
+    expect(store.tasks.get(a)).toMatchObject({ owner_group_id: 'G1', owner_user_id: null })
+    expect(store.tasks.get(b)).toMatchObject({ owner_group_id: null, owner_user_id: 'U1' })
+    await tick()
+    expect(calls[0].body).toMatchObject({ owner_group_id: 'G1', day: '2026-10-06' })
   })
 })
 

@@ -31,6 +31,18 @@ focus timer on every screen. *Help → Desktop app* in the app has the details.
     sudo apt install ./streamline-desktop_<version>_amd64.deb
     ```
 
+=== "Fedora"
+
+    Download `streamline-desktop-<version>-1.x86_64.rpm` from the
+    [release](https://github.com/Laurits7/Streamline/releases), then:
+
+    ```sh
+    sudo dnf install ./streamline-desktop-<version>-1.x86_64.rpm
+    ```
+
+    It pulls in WebKitGTK and the tray library; muting needs `pactl` (`pulseaudio-utils`,
+    installed with it unless you turned off weak dependencies).
+
 === "Other distributions"
 
     The release's `streamline-desktop-<version>-x86_64-linux.tar.gz` holds `usr/` to unpack into
@@ -62,7 +74,8 @@ isn't supported.
 ## Build it from source
 
 Install `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev` (Debian and Ubuntu names; on Arch
-`webkit2gtk-4.1 libayatana-appindicator`), Rust and Node, then:
+`webkit2gtk-4.1 libayatana-appindicator`; on Fedora `webkit2gtk4.1-devel
+libayatana-appindicator-gtk3-devel`), Rust and Node, then:
 
 ```sh
 make desktop

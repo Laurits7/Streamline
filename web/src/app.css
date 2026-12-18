@@ -252,6 +252,13 @@ textarea {
 [data-draggable] {
   -webkit-touch-callout: none;
 }
+/* On touch, holding a row starts a drag: iPad Safari would select its text instead (D-118). */
+@media (pointer: coarse) {
+  [data-draggable] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
 .drag-ghost {
   box-shadow: var(--shadow-lg);
   border-radius: var(--radius-sm);
@@ -341,5 +348,15 @@ kbd {
     background: #fff !important;
     margin: 0 !important;
     padding: 0 !important;
+  }
+}
+
+/* Phones zoom into a field whose text is smaller than 16px and stay zoomed after typing
+   (iOS Safari). At 16px they don't zoom at all, and pinch-zoom keeps working (14.1). */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
   }
 }

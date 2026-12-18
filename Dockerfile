@@ -19,6 +19,8 @@ ARG CODEGEN_UNITS=1
 ENV CARGO_PROFILE_RELEASE_LTO=$LTO CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$CODEGEN_UNITS
 WORKDIR /src
 # Build dependencies first against stub sources, so code changes don't recompile them.
+# Then drop the stubs' build state (.fingerprint in older cargo, build/<pkg> in cargo 1.100+)
+# so the real crates rebuild: COPY keeps old mtimes, which cargo would take as up to date.
 COPY Cargo.toml Cargo.lock ./
 COPY crates/domain/Cargo.toml crates/domain/
 COPY crates/server/Cargo.toml crates/server/
@@ -26,7 +28,7 @@ RUN mkdir -p crates/domain/src crates/server/src \
  && touch crates/domain/src/lib.rs crates/server/src/lib.rs \
  && echo 'fn main() {}' > crates/server/src/main.rs \
  && cargo build --release --locked -p streamline \
- && rm -rf crates/*/src target/release/.fingerprint/streamline*
+ && rm -rf crates/*/src target/release/.fingerprint/streamline* target/release/build/streamline*
 COPY crates crates
 COPY migrations migrations
 COPY --from=web /web/dist web/dist

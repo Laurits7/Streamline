@@ -10,6 +10,7 @@
   import { dayLoad } from '../planning'
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
+  import { hovercard } from '../hovercard.svelte'
   import { hhmm } from '../weekTemplates'
   import Check from './Check.svelte'
   import Icon from './Icon.svelte'
@@ -71,7 +72,7 @@
           <li
             class="task"
             use:draggable={{ item: () => ({ kind: 'task', taskId: t.id, durationMin: t.estimate_min ?? 30 }) }}>
-            <button class="title" title={t.title} onclick={() => (ui.editing = t.id)}>{t.title}</button>
+            <button class="title" use:hovercard={t.id} onclick={() => (ui.editing = t.id)}>{t.title}</button>
             {#if t.estimate_min}<span class="est">{fmtMinutes(t.estimate_min)}</span>{/if}
           </li>
         {:else}
@@ -126,7 +127,7 @@
                   onclick={() => store.toggleDone(r.task.id, date)}
                   label="Complete {r.task.title}" /></span
               >
-              <button class="title main" title={r.task.title} onclick={() => (ui.editing = r.task.id)}>
+              <button class="title main" use:hovercard={r.task.id} onclick={() => (ui.editing = r.task.id)}>
                 {#if r.entry.start_time}<span class="time">{r.entry.start_time}</span>{/if}{r.task.title}
               </button>
               {#if r.task.estimate_min}<span class="est">{fmtMinutes(r.task.estimate_min)}</span>{/if}

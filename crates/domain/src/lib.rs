@@ -5,6 +5,7 @@ pub mod assign;
 pub mod calendar;
 pub mod checklist;
 pub mod conflicts;
+pub mod daystreaks;
 pub mod deps;
 pub mod digest;
 pub mod focus;

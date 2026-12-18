@@ -8,7 +8,8 @@
   import Icon from '../lib/components/Icon.svelte'
   import { longDate, weekOf } from '../lib/dates'
   import { goalTree, parentOptions } from '../lib/goals'
-  import { stripSummary, weekStrip } from '../lib/habits'
+  import { habitChain, habitStreaks, stripSummary, weekStrip } from '../lib/habits'
+  import StreakChain from '../lib/components/StreakChain.svelte'
   import { store } from '../lib/store.svelte'
   import { ulid } from '../lib/ulid'
 
@@ -185,7 +186,9 @@
 
         {#if g.kind === 'habit'}
           {@const h = prog?.habit}
+          {@const hs = habitStreaks(g.id, store.habitChecks.values(), store.today)}
           <h3>How it's going</h3>
+          <StreakChain cells={habitChain(g, store.habitChecks.values(), store.today)} current={hs.current} best={hs.best} />
           <p class="muted small">
             Answer it each day in the reflection (Today's Track card, Summary &amp; journal, or the evening planning): yes, partly or no.
             {#if h}Last four weeks: {h.yes} good, {h.partly} partly, {h.no} not, {h.unanswered} not answered{p !== null ? ` (${p}% good days, partly counts half)` : ''}.{/if}
@@ -307,7 +310,7 @@
     <button type="button" class="chip" class:on={newKind === 'outcome'} role="radio" aria-checked={newKind === 'outcome'} onclick={() => (newKind = 'outcome')} title="Something to reach once, with milestones and linked work">Goal</button>
     <button type="button" class="chip" class:on={newKind === 'habit'} role="radio" aria-checked={newKind === 'habit'} onclick={() => (newKind = 'habit')} title="Something to keep doing (or not doing), answered day by day">Habit</button>
   </div>
-  <input type="text" bind:value={newTitle} placeholder={newKind === 'habit' ? 'A habit, e.g. Eat less junk' : 'A new goal, e.g. Run a half marathon'} aria-label={newKind === 'habit' ? 'New habit' : 'New goal'} />
+  <input type="text" bind:value={newTitle} placeholder={newKind === 'habit' ? 'A habit, e.g. No sweets today' : 'A new goal, e.g. Run a half marathon'} aria-label={newKind === 'habit' ? 'New habit' : 'New goal'} />
   <button class="btn primary" type="submit">{newKind === 'habit' ? 'Add habit' : 'Add goal'}</button>
 </form>
 

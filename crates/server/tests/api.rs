@@ -1492,7 +1492,7 @@ async fn routine_not_done_before_its_day() {
     let today = today_of(&t, &admin).await;
     let tomorrow = today + chrono::Duration::days(1);
     let (_, s, _) = t
-        .req("POST", "/api/v1/series", Some(&admin), Some(json!({"title": "Stretch", "mode": "repeat", "rrule": "FREQ=DAILY", "checklist": [{"id": "a", "text": "Legs", "done": false}]})))
+        .req("POST", "/api/v1/series", Some(&admin), Some(json!({"title": "Stretch", "mode": "repeat", "rrule": "FREQ=DAILY", "task_type_id": "tt_expires", "checklist": [{"id": "a", "text": "Legs", "done": false}]})))
         .await;
     let occ = occurrences(&t, &admin, s["id"].as_str().unwrap()).await;
     let next = occ
@@ -1530,7 +1530,7 @@ async fn routine_not_done_before_its_day() {
         (v["status"].as_str(), v["checklist"][0]["done"].as_bool()),
         (Some("open"), Some(true))
     );
-    // Skipping it is fine.
+    // Skipping it is fine (a routine; a chore can't be skipped, D-123).
     let (s, v, _) = t
         .req(
             "PATCH",
@@ -9343,4 +9343,294 @@ async fn habit_goals_are_answered_per_day_and_reviewed() {
         )
         .await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn chores_cant_be_skipped_and_stats_have_best_streak_and_chain() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let today = today_of(&t, &admin).await;
+    let mk = |title: &'static str, tt: &'static str| {
+        let (t, admin) = (&t, admin.clone());
+        async move {
+            let (_, s, _) = t
+                .req("POST", "/api/v1/series", Some(&admin), Some(json!({"title": title, "mode": "repeat", "rrule": "FREQ=DAILY", "task_type_id": tt})))
+                .await;
+            s["id"].as_str().unwrap().to_string()
+        }
+    };
+    let chore = mk("Walk the dog", "tt_carry_on").await;
+    let routine = mk("Pushups", "tt_expires").await;
+    let todays = |occ: Vec<Value>| {
+        occ.into_iter()
+            .find(|o| o["occurrence_date"] == ymd(today))
+            .unwrap()
+    };
+
+    // A chore (carries on until done) can't be skipped or dropped (D-123).
+    let walk = todays(occurrences(&t, &admin, &chore).await);
+    let path = format!("/api/v1/tasks/{}", walk["id"].as_str().unwrap());
+    for status in ["skipped", "wont_do"] {
+        let (s, v, _) = t
+            .req(
+                "PATCH",
+                &path,
+                Some(&admin),
+                Some(json!({"status": status})),
+            )
+            .await;
+        assert_eq!(s, StatusCode::BAD_REQUEST, "{status}: {v}");
+        assert!(
+            v["detail"].as_str().unwrap_or_default().contains("chore"),
+            "{v}"
+        );
+    }
+    // A routine can.
+    let push = todays(occurrences(&t, &admin, &routine).await);
+    let (s, v, _) = t
+        .req(
+            "PATCH",
+            &format!("/api/v1/tasks/{}", push["id"].as_str().unwrap()),
+            Some(&admin),
+            Some(json!({"status": "skipped"})),
+        )
+        .await;
+    assert_eq!((s, v["status"].as_str()), (StatusCode::OK, Some("skipped")));
+    // Done, then the stats show the streak, the best one and today in the chain.
+    t.req(
+        "PATCH",
+        &format!("/api/v1/tasks/{}", push["id"].as_str().unwrap()),
+        Some(&admin),
+        Some(json!({"status": "done"})),
+    )
+    .await;
+    let (_, stats, _) = t
+        .req("GET", "/api/v1/series/stats", Some(&admin), None)
+        .await;
+    let st = stats
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["series_id"] == routine.as_str())
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (st["streak"].as_u64(), st["best_streak"].as_u64()),
+        (Some(1), Some(1))
+    );
+    let chain = st["chain"].as_array().unwrap();
+    assert_eq!(chain.last().unwrap()["date"], ymd(today));
+    assert_eq!(chain.last().unwrap()["outcome"], "done");
+}
+
+#[tokio::test]
+async fn chores_are_default_tasks_with_a_routine() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let anna = t.user(&admin, "anna").await;
+    let ben = t.user(&admin, "ben").await;
+
+    // Ben's routine: Anna can't link it to her chore.
+    let (_, bens, _) = t
+        .req(
+            "POST",
+            "/api/v1/series",
+            Some(&ben),
+            Some(json!({"title": "Mine", "mode": "repeat", "rrule": "FREQ=DAILY"})),
+        )
+        .await;
+    let (s, _, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "chore": true, "series_id": bens["id"]})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+
+    // A personal chore, then repeated by a routine of her own.
+    let (s, chore, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "chore": true})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{chore}");
+    assert_eq!(chore["chore"], true);
+    assert!(chore["series_id"].is_null());
+    let id = chore["id"].as_str().unwrap();
+    let (_, routine, _) = t
+        .req(
+            "POST",
+            "/api/v1/series",
+            Some(&anna),
+            Some(json!({"title": "Walk the dog", "mode": "repeat", "rrule": "FREQ=DAILY"})),
+        )
+        .await;
+    let (s, v, _) = t
+        .req(
+            "PATCH",
+            &format!("/api/v1/task-templates/{id}"),
+            Some(&anna),
+            Some(json!({"series_id": routine["id"]})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{v}");
+    assert_eq!(v["series_id"], routine["id"]);
+    let (_, sync, _) = t.req("GET", "/api/v1/sync", Some(&anna), None).await;
+    assert_eq!(sync["task_templates"][0]["chore"], true);
+    assert_eq!(sync["task_templates"][0]["series_id"], routine["id"]);
+
+    // Stops repeating, and stops being a chore; plain default tasks aren't chores.
+    let (_, v, _) = t
+        .req(
+            "PATCH",
+            &format!("/api/v1/task-templates/{id}"),
+            Some(&anna),
+            Some(json!({"series_id": null, "chore": false})),
+        )
+        .await;
+    assert!(v["series_id"].is_null());
+    assert_eq!(v["chore"], false);
+    let (_, plain, _) = t
+        .req(
+            "POST",
+            "/api/v1/task-templates",
+            Some(&anna),
+            Some(json!({"title": "Pack bag"})),
+        )
+        .await;
+    assert_eq!(plain["chore"], false);
+}
+
+#[tokio::test]
+async fn day_streaks_planned_ahead_and_all_done() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let today = today_of(&t, &admin).await;
+    let day = |n: i64| ymd(today - chrono::Duration::days(n));
+    let streaks = || async {
+        t.req("GET", "/api/v1/day-streaks", Some(&admin), None)
+            .await
+            .1
+    };
+
+    // Nothing yet: no history, no streaks.
+    let v = streaks().await;
+    assert_eq!(v["all_done"]["current"], 0);
+    assert_eq!(v["planned_ahead"]["current"], 0);
+
+    // Three days ago: one left undone. Two days ago: nothing planned. Yesterday: all done.
+    let add = |title: &str, d: String, done: bool| {
+        let (t, admin) = (&t, admin.clone());
+        let title = title.to_string();
+        async move {
+            let (s, task, _) = t
+                .req(
+                    "POST",
+                    "/api/v1/tasks",
+                    Some(&admin),
+                    Some(json!({"title": title, "day": d})),
+                )
+                .await;
+            assert_eq!(s, StatusCode::OK, "{task}");
+            if done {
+                let id = task["id"].as_str().unwrap();
+                t.req(
+                    "PATCH",
+                    &format!("/api/v1/tasks/{id}"),
+                    Some(&admin),
+                    Some(json!({"status": "done"})),
+                )
+                .await;
+            }
+        }
+    };
+    add("Left undone", day(3), false).await;
+    add("Done 1", day(3), true).await;
+    add("Done 2", day(1), true).await;
+    add("Done 3", day(1), true).await;
+    let v = streaks().await;
+    let chain: Vec<&str> = v["all_done"]["chain"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["outcome"].as_str().unwrap())
+        .collect();
+    // The undone task is still open on its day (or carried on): it failed that day.
+    assert_eq!(chain, ["missed", "none", "done", "open"], "{v}");
+    assert_eq!(v["all_done"]["current"], 1);
+    assert_eq!(v["all_done"]["best"], 1);
+    assert_eq!(v["all_done"]["chain"][0]["date"], day(3));
+    // Today counts once everything planned for it is done.
+    add("Today's", day(0), true).await;
+    let v = streaks().await;
+    assert_eq!(v["all_done"]["current"], 2);
+
+    // Planning tomorrow now is ahead of time; planning yesterday now is too late.
+    let tomorrow = ymd(today + chrono::Duration::days(1));
+    for d in [tomorrow, day(1)] {
+        let (s, _, _) = t
+            .req(
+                "PUT",
+                &format!("/api/v1/days/{d}/plan"),
+                Some(&admin),
+                Some(json!({"status": "planned"})),
+            )
+            .await;
+        assert_eq!(s, StatusCode::OK);
+    }
+    let v = streaks().await;
+    let chain: Vec<&str> = v["planned_ahead"]["chain"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["outcome"].as_str().unwrap())
+        .collect();
+    assert_eq!(chain, ["missed", "missed", "missed", "done"], "{v}");
+    assert_eq!(v["planned_ahead"]["current"], 1);
+}
+
+#[tokio::test]
+async fn create_task_at_a_time_drawn_on_the_timeline() {
+    let t = setup().await;
+    let admin = t.admin().await;
+    let day = ymd(today_of(&t, &admin).await);
+    let (s, task, _) = t
+        .req(
+            "POST",
+            "/api/v1/tasks",
+            Some(&admin),
+            Some(json!({"title": "Drawn", "day": day, "day_start_time": "10:15", "day_duration_min": 45})),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{task}");
+    let (_, sync, _) = t.req("GET", "/api/v1/sync", Some(&admin), None).await;
+    let e = sync["day_entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["task_id"] == task["id"])
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (e["start_time"].as_str(), e["duration_min"].as_i64()),
+        (Some("10:15"), Some(45))
+    );
+    for bad in [
+        json!({"day_start_time": "25:00"}),
+        json!({"day_duration_min": 0}),
+    ] {
+        let mut body = json!({"title": "Bad", "day": day});
+        body.as_object_mut()
+            .unwrap()
+            .extend(bad.as_object().unwrap().clone());
+        let (s, _, _) = t
+            .req("POST", "/api/v1/tasks", Some(&admin), Some(body))
+            .await;
+        assert_eq!(s, StatusCode::BAD_REQUEST);
+    }
 }

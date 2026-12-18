@@ -1,6 +1,6 @@
 <script lang="ts">
   import { api, ApiError } from '../lib/api/client'
-  import { desktop, invoke, type DesktopStatus } from '../lib/desktop'
+  import { android, desktop, invoke, type DesktopStatus } from '../lib/desktop'
 
   let { setup, onlogin }: { setup: boolean; onlogin: () => void } = $props()
   let username = $state('')
@@ -59,7 +59,7 @@
     </div>
     <h1>{setup ? 'Welcome to Streamline' : desktop ? 'Welcome to Streamline' : 'Sign in'}</h1>
     {#if setup}<p class="muted">Create the admin account for this household. You can add more people later in Settings.</p>{/if}
-    {#if desktop}
+    {#if desktop && !android}
       <div class="choice" role="radiogroup" aria-label="How to use Streamline">
         <button type="button" role="radio" aria-checked={choice === 'server'} class:on={choice === 'server'} onclick={() => ((choice = 'server'), (error = ''))}>Connect to a server</button>
         <button type="button" role="radio" aria-checked={choice === 'local'} class:on={choice === 'local'} onclick={() => ((choice = 'local'), (error = ''))}>This computer only</button>
@@ -73,7 +73,9 @@
       <label><span>Your name</span><input type="text" bind:value={displayName} autocomplete="name" maxlength="100" /></label>
     {:else}
       {#if desktop}
-        <p class="muted">The address you open Streamline at in the browser. You sign in once; this computer then keeps its own key in the system keyring.</p>
+        <p class="muted">
+          The address you open Streamline at in the browser. You sign in once; this {android ? 'phone then keeps its own key' : 'computer then keeps its own key in the system keyring'}.
+        </p>
         <label><span>Server</span><input type="text" bind:value={server} placeholder="streamline.lan:3000" autocapitalize="none" spellcheck="false" required /></label>
       {/if}
       <label><span>Username</span><input type="text" bind:value={username} autocomplete="username" autocapitalize="none" required /></label>

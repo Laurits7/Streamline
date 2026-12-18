@@ -13,6 +13,7 @@
     ['blocks', 'Time blocks, overlaps and suggested times'],
     ['dnd', 'Drag and drop'],
     ['routines', 'Routines and repeating tasks'],
+    ['chores', 'Chores'],
     ['steps', 'Prerequisites and multi-step chores'],
     ['views', 'List, board and matrix'],
     ['focus', 'Focus timer'],
@@ -22,6 +23,7 @@
     ['devices', 'Phones, tablets and sync'],
     ['install', 'Install on your phone, notifications'],
     ['desktop', 'Desktop app (Linux)'],
+    ['android', 'Android app'],
     ['groups', 'Sharing with your household'],
     ['places', 'Places'],
     ['calendar', 'Your calendar and the agenda'],
@@ -152,8 +154,14 @@
     <ul>
       <li><strong>Within a list</strong>: reorder tasks or projects.</li>
       <li><strong>On a project, Inbox or Today</strong> in the sidebar (on a phone: the Today and Inbox tabs, or the rows on the Projects page): moves the task to that project, or plans it for today.</li>
-      <li><strong>On the timeline</strong>: gives the task a time (in 15-minute steps). Drag a block to move it, drag its bottom edge to make it longer or shorter, or drag it back into the Plan list to remove the time.</li>
+      <li><strong>On the timeline</strong>: gives the task a time (in 15-minute steps). Drag a block to move it, drag its bottom edge to make it longer or shorter, drag its top edge to start earlier or later (the end stays), or drag it back into the Plan list to remove the time. Time blocks work the same way: move them by their label, resize them by either edge.</li>
     </ul>
+    <p>
+      <strong>Add something at a time</strong>: on empty time in the timeline, press and drag down (on a tablet or phone:
+      hold for a moment first, then drag). Name it and choose <strong>Add task</strong> (planned at exactly that time) or
+      <strong>Time block</strong> (e.g. “Deep work”). On touch screens the edges of blocks show a grip you can drag
+      with a finger.
+    </p>
     <p class="muted">Everything you can drag can also be done from the task's details, for small screens and keyboards.</p>
   </section>
 
@@ -167,7 +175,7 @@
     </ul>
     <p>
       Each occurrence is an ordinary task: plan it, focus on it, <strong>move it to another day</strong> when something
-      clashes (it keeps its time), or <strong>Skip this time</strong>. The Routines page shows how this week is going,
+      clashes (it keeps its time), or <strong>Skip this time</strong> (routines only: a chore can't be skipped). The Routines page shows how this week is going,
       e.g. “3 of 4 this week” — skipped or deleted ones count as not done. Editing
       that task changes only that occurrence; <strong>Edit routine</strong> changes it from a date on, and earlier
       occurrences keep their history. Occurrences appear the day before (so you can plan them in the evening), but
@@ -181,7 +189,43 @@
       are missed if the week or month ends first. A chore never piles up: when its next day comes while the last one
       is still open, the old one rolls on into the new one (it's skipped, and the new one takes over its place in your
       plan and how many days it has been carried), so there's only ever one to do. Doing it counts for its latest day,
-      and the ones that rolled on don't break your streak. The Routines page shows your streak 🔥 for each.
+      and the ones that rolled on don't break your streak.
+    </p>
+    <p>
+      <strong>Streaks.</strong> A routine (not a chore) keeps a streak: how many times in a row it was done. It shows as
+      🔥 on the routine's task once it's 2 or more, and on the Routines page. Open the routine to see the streak, your best
+      one and the last four weeks as a chain of days (green: done, red: missed, outlined: still to do, faded: nothing due).
+      Skipped ones don't break it, a missed one does. A <strong>chore</strong> has no streak, and can't be skipped or
+      marked <em>won't do</em>: it stays until it's done. For things you <em>don't</em> do, like “No sweets today”, add a
+      <a href="/goals">habit</a>: it has a streak too.
+    </p>
+    <p>
+      <strong>Day streaks.</strong> Two more streaks are about whole days. <em>Planned the next day</em>: a day counts when
+      you planned the next one before it began (planning in the morning is too late for this one).
+      <em>Everything done</em>: a day counts when every task planned for it was done; a day with nothing planned doesn't
+      count either way, and skipped tasks don't spoil it. Today shows <strong>🏆 All done today!</strong> once everything
+      planned is done, and 🔥 badges once a run reaches 2 days. The <a href="/summary">Summary</a> page shows both streaks,
+      your best ones and the last four weeks.
+    </p>
+  </section>
+
+  <section id="chores">
+    <h2><Icon name="home" size={18} /> Chores</h2>
+    <p>
+      The <a href="/chores">Chores</a> page keeps the things that need doing again and again. A chore is for a
+      <strong>group</strong> (“Wash dishes” for the household) or <strong>personal</strong> (“Walk the dog”); switch
+      between <em>Group</em>, <em>Personal</em> and <em>All</em> at the top. Add a new one at the bottom and pick who
+      it's for.
+    </p>
+    <p>
+      <strong>Add now</strong> puts it on today's plan; <strong>Schedule…</strong> adds it for a day you choose.
+      <strong>Repeat…</strong> makes it a routine (filled in from the chore; pick the days), and from then on it shows
+      how often it repeats. A household's chore becomes a shared task that anyone in the group can tick off. Like every
+      chore, it can't be skipped: it stays until it's done.
+    </p>
+    <p>
+      “Add a task…” suggests chores as you type, with a <em>chore</em> tag and who they're for. The pencil on a chore
+      edits its steps, kinds and estimate; any default task can be made a chore in Settings → Default tasks.
     </p>
   </section>
 
@@ -265,7 +309,7 @@
 
   <section id="tasks">
     <h2><Icon name="edit" size={18} /> Tasks and their details</h2>
-    <p>Tap a task to open its details. Changes save immediately.</p>
+    <p>Tap a task, or its pencil button, to open its page (each task has its own address, <code>/task/…</code>, so you can bookmark it or go back to where you were). Changes save immediately. With a mouse, rest the pointer on a task for a moment to see its main facts (when, due date, estimate, checklist, project, the start of its notes) without opening it. The arrows at the top of every page go back and forward through the pages you opened, like a browser's (also in the installed phone app, which has no browser buttons).</p>
     <ul>
       <li><strong>Day plan</strong>: plan it for today, tomorrow or any date, set a time and a duration, or unplan it.</li>
       <li><strong>Project</strong> and <strong>due date</strong>.</li>
@@ -557,11 +601,12 @@
       <li>Goals are yours unless you share one with a group, like a project. Goals below a shared goal are shared with it; moving a goal under a shared one shares it with that group.</li>
     </ul>
     <p>
-      <strong>Habits.</strong> Some goals aren't reached once but kept up: “eat less junk”, “walk 30 minutes”, “no phone
+      <strong>Habits.</strong> Some goals aren't reached once but kept up: “no sweets today”, “walk 30 minutes”, “no phone
       after 22:00”. Choose <em>Habit</em> when you add one, from today (or another day) and for good or until a date;
       have as many as you like. Each day, the <em>Track</em> card on Today (and the reflection in Summary &amp; journal
       and the evening planning) asks <em>Did you manage?</em>: yes, partly or no, with a short note if you want (tap the
-      answer again to clear it). The Goals page shows this week's days, the days in a row, and the share of good days
+      answer again to clear it); the 🔥 next to it is how many days in a row you've managed. The Goals page shows your
+      streak and best streak with the last four weeks as a chain of days, this week's days, and the share of good days
       over the last four weeks (partly counts half). In the weekly review each habit shows the week's days and suggests
       a verdict from them; change it if the week felt different, and add a note. A shared habit is answered by each
       member for themselves.
@@ -603,6 +648,20 @@
       (“Use a server instead”). Your account there is called <code>me</code>: set its password first, in Settings → Desktop app.
       Merging into a server that already has your data isn't supported.
     </p>
+  </section>
+
+  <section id="android">
+    <h2><Icon name="bolt" size={18} /> Android app</h2>
+    <p>
+      The Android app is Streamline in its own app on your phone, connected to your household's server. On first start, enter the
+      server's address (the one you open in the browser) and sign in once; the phone then keeps its own key, listed under API
+      tokens (Settings → Account), and signing out removes it.
+    </p>
+    <ul>
+      <li>It needs the server: without a connection, changes aren't kept (as in the browser). Working offline may come later.</li>
+      <li>Reminders and other notifications show as phone notifications while the app runs, also in the background until Android stops it. To get them even when it's closed, install Streamline from the browser instead (below), which uses push notifications.</li>
+      <li>Exports and backups can't be downloaded in the app yet; use the browser for those.</li>
+    </ul>
   </section>
 
   <section id="install">

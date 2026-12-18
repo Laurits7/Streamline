@@ -1,4 +1,7 @@
 <script lang="ts">
+  import StreakChain from './StreakChain.svelte'
+  import { routineChain } from '../habits'
+  import { isChore, routineStats } from '../routineStats.svelte'
   import type { ChecklistItem } from '../api/types/ChecklistItem'
   import Checklist from './Checklist.svelte'
   // Create or edit a routine (SPEC §6.3). Edits apply "from a date on"; earlier
@@ -15,19 +18,23 @@
 
   let { id }: { id: string } = $props()
   const existing = untrack(() => (id === 'new' ? null : (store.series.get(id) ?? null)))
+  // A chore being repeated (D-122) fills in a new routine.
+  const draft = untrack(() => (id === 'new' ? ui.routineDraft : null))
+  routineStats.use()
+  const streak = $derived(existing ? routineStats.byId[existing.id] : undefined)
 
   type Mode = 'repeat' | 'anchored' | 'flexible'
-  let title = $state(existing?.title ?? '')
-  let notes = $state(existing?.notes ?? '')
+  let title = $state(existing?.title ?? draft?.title ?? '')
+  let notes = $state(existing?.notes ?? draft?.notes ?? '')
   let mode = $state<Mode>((existing?.mode as Mode) ?? 'repeat')
   let preset = $state<Preset>(fromRule(existing?.rrule ?? 'FREQ=DAILY'))
   let startTime = $state(existing?.start_time ?? '08:00')
   let duration = $state<number | null>(existing?.duration_min ?? null)
   let times = $state(existing?.times_per_window ?? 2)
   let window = $state<'week' | 'month'>((existing?.window as 'week' | 'month') ?? 'week')
-  let projectId = $state(existing?.project_id ?? '')
-  let placeId = $state(existing?.place_id ?? '')
-  let groupId = $state(existing?.owner_group_id ?? '')
+  let projectId = $state(existing?.project_id ?? draft?.project_id ?? '')
+  let placeId = $state(existing?.place_id ?? draft?.place_id ?? '')
+  let groupId = $state(existing?.owner_group_id ?? draft?.owner_group_id ?? '')
   let assignee = $state(existing?.assignee_user_id ?? '')
   let rotation = $state<string[]>(existing ? [...existing.rotation_user_ids] : [])
   // A shared routine (through its project, or on its own) can go to someone (D-116).
@@ -35,10 +42,10 @@
   let workflowId = $state(existing?.workflow_template_id ?? '')
   let variantIds = $state<string[]>(existing ? [...existing.workflow_variant_ids] : [])
   const workflow = $derived(workflowId ? store.workflows.get(workflowId) : null)
-  let typeId = $state(existing?.task_type_id ?? '')
-  let estimate = $state<number | null>(existing?.estimate_min ?? null)
-  let checklist = $state<ChecklistItem[]>(existing ? existing.checklist.map((i) => ({ ...i, done: false })) : [])
-  let difficulty = $state<number | null>(existing?.difficulty ?? null)
+  let typeId = $state(existing?.task_type_id ?? draft?.task_type_id ?? '')
+  let estimate = $state<number | null>(existing?.estimate_min ?? draft?.estimate_min ?? null)
+  let checklist = $state<ChecklistItem[]>((existing?.checklist ?? draft?.checklist ?? []).map((i) => ({ ...i, done: false })))
+  let difficulty = $state<number | null>(existing?.difficulty ?? draft?.difficulty ?? null)
   let dtstart = $state(existing?.dtstart ?? store.today)
   let until = $state(existing?.until ?? '')
   let from = $state(store.today)
@@ -90,7 +97,10 @@
   }
   const typeOrder = (id: string) => (id === 'tt_expires' ? 0 : id === 'tt_carry_on' ? 1 : 2)
 
-  const close = () => (ui.routine = null)
+  const close = () => {
+    ui.routine = null
+    ui.routineDraft = null
+  }
 
   async function save() {
     if (!title.trim()) return
@@ -121,6 +131,7 @@
       ? await store.updateSeries(existing.id, { ...body, from })
       : await store.createSeries({ ...body, dtstart })
     saving = false
+    if (ok && !existing) draft?.onsaved?.(ok.id)
     if (ok) close()
   }
   function end() {
@@ -133,6 +144,16 @@
 
 <Sheet title={existing ? 'Edit routine' : 'New routine'} onclose={close}>
   <input class="title-input" type="text" bind:value={title} placeholder="e.g. Water the plants" aria-label="Title" />
+
+  {#if existing && !isChore(existing) && streak}
+    <section class="streak-box">
+      <StreakChain
+        cells={existing.mode === 'flexible' ? [] : routineChain(streak.chain, store.today)}
+        current={streak.streak}
+        best={streak.best_streak}
+        unit={existing.mode === 'flexible' ? (existing.window ?? 'week') : 'time'} />
+    </section>
+  {/if}
 
   <section>
     <h3>How often</h3>
@@ -339,6 +360,11 @@
 </Sheet>
 
 <style>
+  .streak-box {
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
   .hint {
     font-size: 12px;
     margin: 4px 0 0;
