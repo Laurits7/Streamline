@@ -1,13 +1,20 @@
 <script lang="ts">
-  // Bottom sheet on phones, side panel on wide screens.
+  // Bottom sheet on phones, side panel on wide screens; or, with `page`, the same
+  // content laid out as a page of its own (task pages, D-119).
   import type { Snippet } from 'svelte'
   import Icon from './Icon.svelte'
 
-  let { title, onclose, children, header }: { title: string; onclose: () => void; children: Snippet; header?: Snippet } =
-    $props()
+  let {
+    title,
+    onclose,
+    children,
+    header,
+    page = false,
+  }: { title: string; onclose: () => void; children: Snippet; header?: Snippet; page?: boolean } = $props()
 
-  let panel: HTMLDivElement
+  let panel = $state<HTMLDivElement>()
   $effect(() => {
+    if (page) return
     const prev = document.activeElement as HTMLElement | null
     panel?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onclose()
@@ -21,19 +28,35 @@
   })
 </script>
 
-<div class="backdrop" onclick={onclose} aria-hidden="true"></div>
-<div class="sheet" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={panel}>
-  <div class="grabber" aria-hidden="true"></div>
-  <header>
-    {#if header}{@render header()}{:else}<h2>{title}</h2>{/if}
-    <button class="icon-btn" onclick={onclose} aria-label="Close"><Icon name="x" /></button>
-  </header>
-  <div class="body">
+{#if page}
+  <article class="page" aria-label={title}>
+    <header>
+      {#if header}{@render header()}{:else}<h1>{title}</h1>{/if}
+      <button class="icon-btn" onclick={onclose} aria-label="Close" title="Close (back)"><Icon name="x" /></button>
+    </header>
     {@render children()}
+  </article>
+{:else}
+  <div class="backdrop" onclick={onclose} aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={panel}>
+    <div class="grabber" aria-hidden="true"></div>
+    <header>
+      {#if header}{@render header()}{:else}<h2>{title}</h2>{/if}
+      <button class="icon-btn" onclick={onclose} aria-label="Close"><Icon name="x" /></button>
+    </header>
+    <div class="body">
+      {@render children()}
+    </div>
   </div>
-</div>
+{/if}
 
 <style>
+  .page {
+    max-width: 680px;
+  }
+  .page header {
+    padding: 0 0 8px;
+  }
   .backdrop {
     position: fixed;
     inset: 0;

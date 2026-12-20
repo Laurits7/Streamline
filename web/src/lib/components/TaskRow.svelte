@@ -4,6 +4,8 @@
   import type { Task } from '../api/types/Task'
   import { fmtMinutes, shortDate } from '../dates'
   import { draggable } from '../dnd.svelte'
+  import { hovercard } from '../hovercard.svelte'
+  import { isChore, routineStats } from '../routineStats.svelte'
   import { store } from '../store.svelte'
   import { ui } from '../ui.svelte'
   import Check from './Check.svelte'
@@ -55,6 +57,12 @@
       : null,
   )
   const backAt = (iso: string) => checkBackLabel(iso, store.me?.timezone ?? 'UTC', Date.now(), store.me?.locale || undefined)
+  // A routine's streak on its occurrences (D-123); chores have none.
+  const series = $derived(task.series_id ? store.series.get(task.series_id) : undefined)
+  $effect(() => {
+    if (task.series_id) routineStats.use()
+  })
+  const streak = $derived(series && !isChore(series) ? (routineStats.byId[series.id]?.streak ?? 0) : 0)
   const statusLabel: Record<string, string> = { missed: 'Missed', skipped: 'Skipped', wont_do: "Won't do" }
 </script>
 
@@ -93,7 +101,7 @@
   {:else}
     <span class="status-dot" title={statusLabel[task.status]}><Icon name="x" size={12} /></span>
   {/if}
-  <button class="main" onclick={() => (ui.editing = task.id)}>
+  <button class="main" use:hovercard={task.id} onclick={() => (ui.editing = task.id)}>
     <span class="title">
       {#if entry?.start_time}<span class="time">{entry.start_time}</span>{/if}
       {task.title}
@@ -149,6 +157,7 @@
       {#if task.series_id}
         {@const prog = task.window_end ? store.windowProgress(task.series_id, store.today) : null}
         <span title="Routine"><Icon name="repeat" size={12} />{prog && prog.total > 1 ? ` ${prog.done}/${prog.total} this ${store.series.get(task.series_id)?.window ?? 'week'}` : ''}</span>
+        {#if streak > 1}<span class="flame" title="{streak} in a row: keep it going">🔥 {streak}</span>{/if}
       {/if}
       {#if task.checklist.length}
         {@const n = task.checklist.filter((i) => i.done).length}
@@ -156,6 +165,9 @@
       {/if}
       {#if task.notes.trim()}<span title="Has notes">¶</span>{/if}
     </span>
+  </button>
+  <button data-nodrag class="icon-btn edit" aria-label="Edit {task.title}" title="Edit" onclick={() => (ui.editing = task.id)}>
+    <Icon name="edit" size={16} />
   </button>
   {#if planButton && task.status === 'open' && !task.blocked && !store.inIdea(task)}
     <button
@@ -172,6 +184,16 @@
 </div>
 
 <style>
+  .flame {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .edit {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    color: var(--faint);
+  }
   .row {
     display: flex;
     align-items: center;

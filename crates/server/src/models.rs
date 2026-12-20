@@ -504,6 +504,10 @@ pub struct TaskTemplate {
     pub deleted_at: Option<String>,
     #[ts(type = "number")]
     pub rev: i64,
+    /// A chore (D-122): listed on the Chores page and marked in quick-add.
+    pub chore: bool,
+    /// The routine that repeats this chore, if any.
+    pub series_id: Option<String>,
 }
 
 pub async fn upsert_task_template(
@@ -512,18 +516,19 @@ pub async fn upsert_task_template(
 ) -> sqlx::Result<()> {
     sqlx::query(
         "INSERT INTO task_templates (id, owner_user_id, owner_group_id, title, notes, checklist, estimate_min, difficulty,
-           importance, urgency, task_type_id, project_id, place_id, created_at, updated_at, deleted_at, rev, kinds)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           importance, urgency, task_type_id, project_id, place_id, created_at, updated_at, deleted_at, rev, kinds, chore, series_id)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
          ON CONFLICT(id) DO UPDATE SET owner_user_id=excluded.owner_user_id, owner_group_id=excluded.owner_group_id,
            title=excluded.title, notes=excluded.notes, checklist=excluded.checklist, estimate_min=excluded.estimate_min,
            difficulty=excluded.difficulty, importance=excluded.importance, urgency=excluded.urgency,
            task_type_id=excluded.task_type_id, project_id=excluded.project_id, place_id=excluded.place_id,
-           updated_at=excluded.updated_at, deleted_at=excluded.deleted_at, rev=excluded.rev, kinds=excluded.kinds",
+           updated_at=excluded.updated_at, deleted_at=excluded.deleted_at, rev=excluded.rev, kinds=excluded.kinds,
+           chore=excluded.chore, series_id=excluded.series_id",
     )
     .bind(&t.id).bind(&t.owner_user_id).bind(&t.owner_group_id).bind(&t.title).bind(&t.notes).bind(&t.checklist)
     .bind(t.estimate_min).bind(t.difficulty).bind(t.importance).bind(t.urgency).bind(&t.task_type_id)
     .bind(&t.project_id).bind(&t.place_id).bind(&t.created_at).bind(&t.updated_at).bind(&t.deleted_at).bind(t.rev)
-    .bind(&t.kinds)
+    .bind(&t.kinds).bind(t.chore).bind(&t.series_id)
     .execute(conn)
     .await
     .map(|_| ())

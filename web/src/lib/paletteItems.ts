@@ -19,6 +19,7 @@ const PAGES: [string, string][] = [
   ['Agenda', '/agenda'],
   ['Projects', '/projects'],
   ['Routines', '/routines'],
+  ['Chores', '/chores'],
   ['Focus', '/focus'],
   ['Tracking', '/tracking'],
   ['Summary & journal', '/summary'],

@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased
+
+- Back and forward arrows at the top of every page, so the installed phone app (which has
+  no browser buttons) can go back too.
+- Tasks open on their own page (`/task/…`) instead of a panel on the side, so back and
+  forward work and a task can be bookmarked. Over the focus view they still open in a panel.
+- Resting the mouse on a task shows a card with its main facts: when it's planned, due
+  date, estimate, checklist progress, who it's for, its project and the start of its notes.
+- Streaks: a routine's task shows 🔥 with how many times in a row it was done. The
+  routine shows the streak, your best one and the last four weeks as a chain of days.
+- Habits (like "No sweets today") show 🔥 days in a row next to their daily question,
+  and the Goals page shows the best streak and the same four-week chain.
+- Chores (routines that carry on until done) can't be skipped or marked "won't do" any
+  more, and don't show a streak.
+- A **Chores** page: chores for the household (wash dishes) or just you (walk the dog), in
+  Group, Personal and All views. Add one now, schedule it for a day, or let it repeat
+  (a routine that carries on until done). "Add a task…" suggests chores with a *chore* tag
+  and who they're for. A household's chore becomes a shared task anyone in it can do.
+- Day streaks: how many days in a row you planned the next day ahead, and how many days
+  in a row everything you planned got done (days with nothing planned don't count). Today
+  shows 🏆 *All done today!* once everything planned is done; the Summary page shows both
+  streaks, your best ones and the last four weeks.
+- Timeline on tablets: blocks show grips on their edges that you can drag with a finger,
+  and the top edge moves the start (the end stays). Draw on empty time (on touch: hold,
+  then drag) to add a task at exactly that time, or a time block. iPads no longer select
+  text when you hold a task to drag it.
+- Desktop app for Fedora: the release has an `.rpm` (`sudo dnf install ./streamline-desktop-<version>-1.x86_64.rpm`).
+- An Android app: Streamline on your phone, connected to your server (sign in once; the phone keeps its own key). Reminders show as phone notifications while it runs. Online only for now. The release has `streamline-android-<version>-arm64.apk`.
+- A pencil button on tasks (lists, timeline, Agenda) opens the task for editing.
+- Fixed: on iPhones, typing in a field zoomed the page in and it stayed zoomed. Fields now
+  use 16 px text on touch screens, so the page no longer zooms (pinch-zoom still works).
+
 ## 1.6.0 (2026-11-14)
 
 - Household multi-step chores: a multi-step chore belongs to its project's owner, so one

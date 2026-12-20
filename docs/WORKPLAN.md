@@ -845,6 +845,47 @@ Owner request of 2026-10-30. Next version not planned yet.
 
 ---
 
+### Phase 14: Navigation, phone and tablet, chores and streaks, Fedora and Android (D-118..D-123)
+
+Owner request of 2026-12-02. Next version not planned yet.
+
+- [~] **14.1 Phone fixes, back/forward, pencil** (D-118): inputs no longer make the phone zoom in
+      and stay zoomed (16 px text in fields on touch screens); tasks can be edited on a phone;
+      back and forward buttons in the top bar (browser history; disabled at either end); a
+      pencil button on task rows and timeline items that opens the task; help and CHANGELOG.
+      *Done 2026-12-03:* 16 px field text on touch screens; back/forward arrows at the top of
+      every page (position kept in `history.state`, `lib/history.ts`, tested); pencil on task
+      rows, timeline items and Agenda rows; help, features page and CHANGELOG. *Left:* the
+      "can't edit on a phone" report couldn't be reproduced in Chromium's iPhone emulation
+      (tapping opens the task in Inbox, Today, the timeline, Agenda and Week); waiting for
+      the owner's steps and a check on a real iPhone after the zoom fix.
+- [x] **14.2 Task and project pages, hover card** (D-119): `/task/<id>` page with everything the
+      sheet has; the project page gets the project sheet's settings; every opener goes to the
+      page; hover card (desktop) and long-press card (touch) with the main facts; tests; help
+      and CHANGELOG. *As built:* projects already had a page; the card is mouse only (D-119).
+- [x] **14.3 Streak tracker** (D-123): current and best streak per routine (`domain`, tested),
+      flame count on rows and Today, chain calendar on the routine; chores lose Skip (client
+      and server); help and CHANGELOG. *As built:* habit goals ("No sweets today") get the same
+      tracker (owner, 2026-12-03); chores also lose "won't do".
+- [x] **14.4 Chores catalog** (D-122): `task_templates.chore` (migration), personal or group
+      owner, optional repeat backed by a routine; quick-add shows chores with label and
+      personal/group marker; `/chores` tab (Group, Personal, All; Add now, Schedule…); tests;
+      help and CHANGELOG. *As built:* a group's chore makes a group task; Repeat… opens a
+      filled-in routine and links it (D-122).
+- [x] **14.4b Day streaks** (D-124): "planned the next day" and "all of a day's tasks done"
+      (days with nothing planned don't count); rule in `domain` with tests; shown on Today
+      and in the summary; help and CHANGELOG.
+- [x] **14.5 Tablet drag and drop** (D-118): on touch, drag a timeline block's edge to change
+      its length, move blocks, and draw a new block on empty time (iPad Safari and Chromium);
+      menu alternatives stay (§6.12); tests for the time maths; help.
+- [x] **14.6 Fedora package** (D-121): rpm bundle in the release workflow; install and start it
+      in a clean Fedora container; docs.
+- [x] **14.7 Android app** (D-120): Tauri Android target, server URL and device-token sign-in,
+      notifications; APK built in CI and attached to the release; docs.
+- [x] **14.8 Phase gate** (Part D). Tests, clippy, web checks and strict docs green; image 16.9 MB, idle 10.4 MiB, initial payload 128.0 KB (resource log); no test passwords in test output; types regenerated with no change. Left to the owner: the manual smoke test on phone and desktop behind the HTTPS proxy, the Android signing secrets, and tagging the pre-release.
+
+---
+
 ## Part C. Open questions with proposed defaults
 
 > **Status: all defaults below accepted by the owner on 2026-10-05** (recorded as D-1…D-23

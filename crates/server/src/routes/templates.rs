@@ -66,6 +66,11 @@ async fn check(
             .map_err(|_| bad("unknown project"))?;
     }
     crate::routes::places::check_place(conn, user, &t.place_id).await?;
+    if let Some(s) = &t.series_id {
+        crate::routes::series::load_visible(conn, user, s)
+            .await
+            .map_err(|_| bad("unknown routine"))?;
+    }
     Ok(())
 }
 
@@ -104,6 +109,11 @@ pub struct CreateTemplate {
     place_id: Option<String>,
     /// Share it with a group (`null` = just you).
     owner_group_id: Option<String>,
+    /// A chore (D-122).
+    #[serde(default)]
+    chore: bool,
+    /// The routine that repeats it.
+    series_id: Option<String>,
 }
 
 #[utoipa::path(post, path = "/task-templates", tag = "tasks", summary = "Create a default task", request_body = CreateTemplate, responses((status = 200, body = TaskTemplate), (status = 400, description = "Invalid input", body = crate::error::Problem), (status = 401, description = "Not signed in", body = crate::error::Problem)))]
@@ -160,6 +170,8 @@ pub async fn create(
         updated_at: ts,
         deleted_at: None,
         rev: 0,
+        chore: c.chore,
+        series_id: c.series_id,
     };
     check(&mut tx, &user, &mut t).await?;
     t.rev = next_rev(&mut tx).await?;
@@ -192,6 +204,9 @@ pub struct PatchTemplate {
     /// Share with a group (`null` = just you).
     #[serde(default, deserialize_with = "double_option")]
     owner_group_id: Option<Option<String>>,
+    chore: Option<bool>,
+    #[serde(default, deserialize_with = "double_option")]
+    series_id: Option<Option<String>>,
 }
 
 /// Edit a default task. Tasks already made from it don't change.
@@ -238,6 +253,12 @@ pub async fn patch(
     }
     if let Some(v) = c.place_id {
         t.place_id = v;
+    }
+    if let Some(v) = c.chore {
+        t.chore = v;
+    }
+    if let Some(v) = c.series_id {
+        t.series_id = v;
     }
     if let Some(g) = c.owner_group_id {
         let o = crate::ownership::chosen(&state, &user, g.as_deref()).await?;

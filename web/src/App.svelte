@@ -8,6 +8,7 @@
   import Icon from './lib/components/Icon.svelte'
   import PullSheet from './lib/components/PullSheet.svelte'
   import TaskSheet from './lib/components/TaskSheet.svelte'
+  import HoverCard from './lib/components/HoverCard.svelte'
   import EventSheet from './lib/components/EventSheet.svelte'
   import Toasts from './lib/components/Toasts.svelte'
   import FocusTicker from './lib/components/FocusTicker.svelte'
@@ -268,7 +269,7 @@
 {:else if route.name === 'focus'}
   <FocusTicker />
   {#await import('./views/Focus.svelte') then m}<m.default />{/await}
-  {#if ui.editing}<TaskSheet id={ui.editing} />{/if}
+  {#if ui.sheetTask}<TaskSheet id={ui.sheetTask} />{/if}
 {:else}
   <FocusTicker />
   <MiniTimer />
@@ -289,6 +290,7 @@
         <a href="/inbox" class="drop-zone" draggable="false" aria-current={active('inbox') ?? active('triage')} use:droppable={toProject(null)}><Icon name="inbox" /> Inbox</a>
         <a href="/tasks" draggable="false" aria-current={active('tasks')}><Icon name="list" /> All tasks</a>
         <a href="/routines" draggable="false" aria-current={active('routines')}><Icon name="repeat" /> Routines</a>
+        <a href="/chores" draggable="false" aria-current={active('chores')}><Icon name="home" /> Chores</a>
         <a href="/focus" draggable="false"><Icon name="target" /> Focus</a>
         <h2 class="group">Reflect</h2>
         <a href="/tracking" draggable="false" aria-current={active('tracking')}><Icon name="droplet" /> Tracking</a>
@@ -324,6 +326,12 @@
     </aside>
 
     <main class="content" class:wide={isDayRoute}>
+      <div class="histnav">
+        <button class="icon-btn" disabled={!router.canBack} onclick={() => router.back()} aria-label="Back" title="Back (Alt+←)"
+          ><Icon name="back" size={18} /></button>
+        <button class="icon-btn" disabled={!router.canForward} onclick={() => router.forward()} aria-label="Forward" title="Forward (Alt+→)"
+          ><Icon name="forward" size={18} /></button>
+      </div>
       {#if connection.offline && desktop}
         <div class="offline" role="status">
           You're offline. Changes are kept on this computer and sync when the server is back{connection.pending ? ` (${connection.pending} waiting)` : ''}.
@@ -363,6 +371,8 @@
         {#await import('./views/WeekTemplate.svelte') then m}<m.default />{/await}
       {:else if route.name === 'agenda'}
         {#await import('./views/Agenda.svelte') then m}<m.default start={route.start} />{/await}
+      {:else if route.name === 'chores'}
+        {#await import('./views/Chores.svelte') then m}<m.default />{/await}
       {:else if route.name === 'routines'}
         {#await import('./views/Routines.svelte') then m}<m.default />{/await}
       {:else if route.name === 'tasks'}
@@ -373,6 +383,8 @@
         {#await import('./views/Projects.svelte') then m}<m.default />{/await}
       {:else if route.name === 'project'}
         {#await import('./views/TaskList.svelte') then m}{#key route.id}<m.default projectId={route.id} />{/key}{/await}
+      {:else if route.name === 'task'}
+        {#key route.id}<TaskSheet id={route.id} page />{/key}
       {:else if route.name === 'help'}
         {#await import('./views/Help.svelte') then m}<m.default />{/await}
       {:else if route.name === 'settings'}
@@ -393,7 +405,7 @@
     </nav>
   </div>
 
-  {#if ui.editing}<TaskSheet id={ui.editing} />{/if}
+  {#if ui.sheetTask}<TaskSheet id={ui.sheetTask} />{/if}
   {#if ui.event}<EventSheet id={ui.event} />{/if}
   {#if ui.pullFor}<PullSheet date={ui.pullFor} />{/if}
   {#if ui.routine}{#key ui.routine}<RoutineSheet id={ui.routine} />{/key}{/if}
@@ -413,6 +425,7 @@
 {/if}
 
 {#if phase === 'app' && ui.tour !== null}{#await import('./lib/components/Tour.svelte') then m}<m.default />{/await}{/if}
+{#if phase === 'app'}<HoverCard />{/if}
 <Toasts />
 <div class="sr-only" aria-live="polite">{live.message}</div>
 
@@ -547,6 +560,20 @@
       max-width: calc(var(--content-w) + 2 * var(--gutter));
       padding: 32px var(--gutter) 56px;
     }
+  }
+  .histnav {
+    display: flex;
+    gap: 2px;
+    margin: -12px 0 4px -8px;
+  }
+  .histnav .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .histnav .icon-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: none;
   }
   .brand {
     display: flex;

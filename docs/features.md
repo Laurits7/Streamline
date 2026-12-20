@@ -49,7 +49,8 @@ Everything below is in the app today. *Help* inside the app explains each one st
 - **Views**: lists, a board (columns by status, project, difficulty or type) or an
   urgent/important matrix; drag cards to change them. Each place remembers its view.
 - **Drag and drop** with mouse, touch (long-press) or keyboard: reorder, move to projects,
-  schedule on the timeline, resize and unschedule.
+  schedule on the timeline, resize either edge and unschedule; draw on empty time to add a task
+  or a time block there (works on tablets).
 - **Waiting for results**: park a task whose work is handed off (a training run, a reply) with
   a check-back time; it asks for nothing meanwhile, then reminds you.
 - **Ongoing tasks**: things you keep at over a period (reading a book): shown every day of their
@@ -63,10 +64,16 @@ Everything below is in the app today. *Help* inside the app explains each one st
   Pick the weekdays straight away. A routine that isn't done is missed; a chore carries on
   until done, as one task that rolls on. Nothing can be ticked off before its day. Each
   occurrence is a normal task; skip or edit one, or change the routine from a date on with
-  history kept; streaks per routine.
+  history kept; streaks per routine (🔥 on its task, best streak and a four-week chain of
+  days). Chores carry on until done and can't be skipped.
+- **Day streaks**: days in a row you planned the next day ahead, and days in a row everything
+  planned got done (🏆 on Today when it is); best streaks and four-week chains on the Summary.
 - **Prerequisites and multi-step chores**: tasks can wait for other tasks (plus an extra wait,
   e.g. while the washing machine runs); chores like laundry (wash → dry → fold) with variants
   per load; only the current step shows as ready.
+- **Chores page**: chores for a group (wash dishes) or just you (walk the dog), shown as
+  Group, Personal or All. Add one now, for a chosen day, or let it repeat; "Add a task…"
+  suggests them with a *chore* tag and who they're for.
 
 ## Household
 
@@ -105,8 +112,9 @@ More in [Integrations](guides/integrations.md).
 - **Long-term goals**: a tree of goals ("have a good life" → "have good health"), with
   milestones, linked projects, tasks and routines, and progress that fills up from the parts
   below (or set by hand).
-- **Habit goals**: things to keep up day by day. Each day you answer yes, partly or no; the
-  Goals page shows the week, the streak and the share of good days.
+- **Habit goals**: things to keep up (or keep away from, like "No sweets today") day by
+  day. Each day you answer yes, partly or no; a 🔥 counts the days in a row, and the Goals
+  page shows the best streak, a four-week chain and the share of good days.
 - **Rules**: rules you keep for yourself, like "eat less junk", for good or until a date,
   under any goal and listed in the weekly review.
 - **Weekly review**: the week in numbers, loose ends to plan or drop, waiting items, projects
@@ -115,10 +123,14 @@ More in [Integrations](guides/integrations.md).
 ## Everywhere
 
 - **Live sync**: changes appear instantly on all your devices.
+- **Back and forward** arrows at the top of every page, also in the installed phone app.
+- **Task pages**: every task has its own page and address; with a mouse, resting on a task
+  shows a card with its main facts.
 - **Installable app with notifications** (over HTTPS): add it to your phone's home screen and
   get reminders even when it's closed; read your day offline.
-- **Linux desktop app** that keeps working offline, or runs on one computer without a server.
+- **Linux desktop app** (Arch, Debian and Ubuntu, Fedora) that keeps working offline, or runs on one computer without a server.
   See [Desktop app](getting-started/desktop.md).
+- **Android app** connected to your server, with phone notifications. See [Android app](getting-started/android.md).
 - **Daily automatic backups** and a versioned JSON [API](api.md).
 - **Built-in help** and a guided tour on first sign-in.
 

@@ -9,8 +9,11 @@ type Tauri = {
 
 const tauri = (): Tauri | undefined => (globalThis as { __TAURI__?: Tauri }).__TAURI__
 
-/** Running inside the desktop app. */
+/** Running inside the desktop app, or the Android app (the same commands, D-120). */
 export const desktop = typeof window !== 'undefined' && !!tauri()
+
+/** The Android app (D-120): online only, no "this computer only", no tray or autostart. */
+export const android = desktop && typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
 
 export const invoke = <T>(cmd: string, args?: Record<string, unknown>) => tauri()!.core.invoke<T>(cmd, args)
 export const listen = <T>(name: string, cb: (payload: T) => void) => tauri()!.event.listen<T>(name, (e) => cb(e.payload))
